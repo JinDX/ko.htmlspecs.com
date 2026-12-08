@@ -2091,16 +2091,17 @@
                 다음 단계들을 실행합니다:
                 <ol class=algorithm>
                     <li>
-                        <a>pending write tuple</a> |tuple|이 없다면, 이 단계들을 중단합니다.
+                        <a>대기 중인 쓰기 튜플</a> |tuple|이 없으면 이 단계를 중단합니다.
                     </li>
                     <li>
-                        |tuple|의 writer가 이미 진행 중인 NFC 데이터 전송을 시작했다면,
-                        이 단계들을 중단합니다.
+                        |tuple|의 작성자가 이미 진행 중인 NFC 데이터 전송을 시작했다면,
+                        이 단계를 중단합니다.
                     </li>
                     <li>
-                        |tuple|의 promise를 {{"AbortError"}}로 거부하고 이 단계들을 중단합니다.
+                        |tuple|의 프라미스를 {{"AbortError"}}로 거부하고 이 단계를 중단합니다.
                         <p class=note>
-                            프라미스를 거부하면 <a>pending write tuple</a>이 정리됩니다.
+                            프라미스를 거부하면 해당 프라미스를 여전히 보유하고 있는 경우
+                            <a>대기 중인 쓰기 튜플</a>이 지워집니다.
                         </p>
                     </li>
                 </ol>
@@ -2114,17 +2115,18 @@
                 다음 단계들을 실행합니다:
                 <ol class=algorithm>
                     <li>
-                        <a>pending makeReadOnly tuple</a> |tuple|이 없다면, 이 단계들을 중단합니다.
+                        <a>대기 중인 makeReadOnly 튜플</a> |tuple|이 없으면 이 단계를 중단합니다.
                     </li>
                     <li>
-                        |tuple|의 writer가 이미 NFC 태그를 영구적으로 읽기 전용으로 만들었다면,
-                        이 단계들을 중단합니다.
+                        |tuple|의 작성자가 NFC 태그를 이미 영구적인 읽기 전용 상태로 설정했다면,
+                        이 단계를 중단합니다.
                     </li>
                     <li>
-                        |tuple|의 promise를 {{"AbortError"}}로 거부하고
-                        이 단계들을 중단합니다.
+                        |tuple|의 프라미스를 {{"AbortError"}}로 거부하고
+                        이 단계를 중단합니다.
                         <p class=note>
-                            프라미스를 거부하면 <a>pending makeReadOnly tuple</a>이 정리됩니다.
+                            프라미스를 거부하면 <a>대기 중인 makeReadOnly 튜플</a>이 지워집니다.
+                            해당 프라미스를 여전히 보유하고 있는 경우입니다.
                         </p>
                     </li>
                 </ol>
@@ -2219,91 +2221,96 @@
             <section>
                 <h3><strong>write()</strong> 메서드</h3>
                 <div id="steps-write">
-                    <dfn>NDEFReader.write</dfn> 메서드는 호출될 때
-                    <dfn>write a message</dfn> 알고리즘을 반드시 실행해야 합니다:
+                    해당
+                    <dfn>NDEFReader.write</dfn> 메서드는 호출되면 다음
+                    <dfn>메시지 쓰기</dfn> 알고리즘을 반드시 실행해야 합니다:
                     <ol class=algorithm>
                         <li>
-                            |p:Promise|를 새로운 {{Promise}} 객체로 둡니다.
+                            새 {{Promise}} 객체를 |p:Promise|로 둡니다.
                         </li>
                         <li>
-                            현재 활성 <a>top-level browsing context</a>에서 실행 중이 아니면,
-                            |p|를 {{"InvalidStateError"}}로 거부하고 |p|를 반환합니다.
+                            현재 활성 상태인 <a>최상위
+                                브라우징 컨텍스트</a>에서 실행 중이 아니면, |p|를
+                            {{"InvalidStateError"}}로 거부하고 |p|를 반환합니다.
                         </li>
                         <li>
-                            |message:NDEFMessageSource|를 첫 번째 인자로 둡니다.
+                            첫 번째 인수를 |message:NDEFMessageSource|로 둡니다.
                         </li>
                         <li>
-                            |options:NDEFWriteOptions|를 두 번째 인자로 둡니다.
+                            두 번째 인수를 |options:NDEFWriteOptions|로 둡니다.
                         </li>
                         <li>
-                            |signal:AbortSignal|을, 존재한다면 |options|의 signal 딕셔너리 멤버로,
-                            그렇지 않다면 null로 둡니다.
+                            |signal:AbortSignal|을 |options|의 사전 멤버로 둡니다.
+                            같은 이름의 멤버가 있으면 그 값을 사용하고, 그렇지 않으면 null로 둡니다.
                         </li>
                         <li>
-                            |signal|이 [= AbortSignal/aborted =]라면,
-                            |signal|의 [=AbortSignal/abort reason=]으로 |p|를 거부하고 |p|를 반환합니다.
+                            |signal|이 [= AbortSignal/aborted =] 상태이면 |p|를
+                            |signal|의 [=AbortSignal/abort reason=]으로 거부하고 |p|를 반환합니다.
                         </li>
                         <li>
-                            |signal|이 null이 아니라면,
+                            |signal|이 null이 아니면,
                             <a data-cite="dom#abortsignal-abort-algorithms">
-                                다음 중단 단계를 추가</a>합니다:
+                                다음 중단 단계를 추가합니다</a>:
                             <ol>
                                 <li>
-                                    <a>environment settings object</a>에서
-                                    <a>abort a pending write operation</a>을 실행합니다.
+                                    <a>환경 설정 객체</a>에서
+                                    <a>대기 중인 쓰기 작업을 중단하는</a> 단계를 실행합니다.
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |p|에 [=promise/React=]합니다:
+                            |p|에 대해 [=promise/React=]를 실행합니다:
                             <ol>
                                 <li>
-                                    |p|가 해결(이행 또는 거부)되었다면,
-                                    존재할 경우 <a>pending write tuple</a>을 정리합니다.
+                                    |p|가 결정되었고(이행 또는 거부), 다음이 존재하면
+                                    <a>대기 중인 쓰기 튜플</a>의 프라미스가 |p|인 경우 비워야 하는 것은
+                                    <a>대기 중인 쓰기 튜플</a>입니다.
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |p|를 반환하고 다음 단계들을 <a>in parallel</a>로 실행합니다:
+                            |p|를 반환하고 다음 단계를 <a>병렬로</a> 실행합니다:
                             <ol>
                                 <li>
-                                    <a>obtain permission</a> 단계가 false를 반환하면,
-                                    |p|를 {{"NotAllowedError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    <a>권한 획득</a> 단계의 결과가 false이면,
+                                    {{"NotAllowedError"}}로 |p|를 거부하고
+                                    이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    기반 <a>NFC Adapter</a>가 없거나 연결을 수립할 수 없다면,
-                                    |p|를 {{"NotSupportedError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    기반 <a>NFC 어댑터</a>가 없거나 연결을
+                                    설정할 수 없으면, |p|를
+                                    {{"NotSupportedError"}}로 거부하고 이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    UA가 기반 <a>NFC Adapter</a>에 접근할 수 없다면(예: 사용자 환경설정),
-                                    |p|를 {{"NotReadableError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    UA가 기반 <a>NFC 어댑터</a>에 액세스할 수 없는 경우
+                                    (예: 사용자 설정에 따라), |p|를
+                                    {{"NotReadableError"}}로 거부하고 이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    기반 <a>NFC Adapter</a>가 데이터 푸시를 지원하지 않으면,
-                                    |p|를 {{"NotSupportedError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    기반
+                                    <a>NFC 어댑터</a>에서 데이터 푸시를 지원하지 않으면, |p|를 {{"NotSupportedError"}}
+                                    로 거부하고 이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    구현은 |p|를 {{"NotSupportedError"}}로 거부하고
-                                    이 단계들을 중단할 수 있습니다.
+                                    구현은 |p|를 오류와 함께 거부할 수 있습니다.
+                                    {{"NotSupportedError"}}로 이 단계를 중단합니다.
                                     <p class="note">
-                                        UA는 이 시점에서 메시지 쓰기를 중단할 수 있습니다.
-                                        종료 사유는 구현 상세에 따릅니다.
-                                        예를 들어, 구현이 요청된 작업을 지원할 수 없을 수 있습니다.
+                                        UA는 이 시점에서 메시지 쓰기를 중단할 수 있습니다. 종료 이유는
+                                        구현 세부 사항입니다. 예를 들어, 구현이 요청된
+                                        작업을 지원하지 못할 수 있습니다.
                                     </p>
                                 </li>
                                 <li>
-                                    |message|, `""`, `0`으로 <a>create NDEF message</a>를 호출한 결과로
-                                    UA가 생성할 <a>NDEF message</a>에 대한 표기인 |output|을 둡니다.
-                                    예외가 발생하면, 그 예외로 |p|를 거부하고 이 단계들을 중단합니다.
+                                    UA가 생성할 <a>NDEF 메시지</a>의 표기를 |output|으로 둡니다.
+                                    이는 다음 호출의 결과로 생성됩니다.
+                                    <a>NDEF 메시지 생성</a>을 |message|, `""`, `0`을 사용하여 호출합니다.
+                                    이 과정에서 예외가 발생하면, 해당 예외로 |p|를 거부하고
+                                    이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    <a>abort a pending write operation</a>을 시도합니다.
+                                    <a>대기 중인 쓰기 작업을 중단하는</a> 작업을 시도합니다.
                                     <p class="note">
-                                        쓰기는 이전에 설정된 모든 쓰기 작업을 대체합니다.
+                                        쓰기 작업은 이전에 설정된 모든 쓰기 작업을 대체합니다.
                                     </p>
                                 </li>
                                 <li>
@@ -2313,14 +2320,15 @@
                                     `this`.<a>[[\WriteMessage]]</a>를 |output|으로 설정합니다.
                                 </li>
                                 <li>
-                                    <a>pending write tuple</a>을 (`this`, |p|)로 설정합니다.
+                                    <a>대기 중인 쓰기 튜플</a>을 (|p|, `this`)로 설정합니다.
                                 </li>
                                 <li>
-                                    <a>NFC tag</a> |device|가 통신 범위에 들어올 때마다
-                                    <a>start the NFC write</a> 단계를 실행합니다.
+                                    <a>NFC 태그</a> |device|가 통신 범위에 들어올 때마다
+                                    <a>NFC 쓰기 시작</a> 단계를 실행합니다.
                                     <p class="note">
-                                        <a>NFC is suspended</a>인 경우, 사용자가 프라미스를 중단하거나
-                                        <a>NFC tag</a>가 통신 범위에 들어올 때까지 계속 대기합니다.
+                                        <a>NFC가 중단된</a> 경우, 프라미스가
+                                        사용자에 의해 중단되거나 <a>NFC 태그</a>가 통신
+                                        범위에 들어올 때까지 계속 기다립니다.
                                     </p>
                                 </li>
                             </ol>
@@ -2397,85 +2405,89 @@
         <section>
             <h3>NDEF 메시지 생성</h3>
             <div>
-                |source:NDEFMessageSource|, |context:string|, |recordsDepth:unsigned short|가 주어졌을 때
-                <dfn>create NDEF message</dfn>하려면, 다음 단계들을 실행합니다:
+                주어진 |source:NDEFMessageSource|, <dfn>NDEF 메시지 생성</dfn>을 위해
+                |context:string|와 |recordsDepth:unsigned short|를 사용하여
+                다음 단계를 실행합니다:
                 <ol class=algorithm id="create-web-nfc-message" data-link-for="NDEFMessageSource">
-                    <li>|source:NDEFMessageSource|의 타입에 따라 분기합니다:
+                    <li>
+                        |source:NDEFMessageSource|의 유형에 따라 분기합니다:
                         <dl>
                             <dt>{{DOMString}}</dt>
-                            <ul>
-                                <li>
-                                    |textRecord|를 |recordType|을 "`text`"로, |data|를 |source|로 설정하여
-                                    초기화한 <a>NDEFRecord</a>로 둡니다.
-                                </li>
-                                <li>
-                                    |records|를 « |textRecord| » 목록으로 둡니다.
-                                </li>
-                                <li>
-                                    |source|의 records를 |records|로 설정합니다.
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        |textRecord|를 다음 항목이 설정된 <a>NDEFRecord</a>로 둡니다:
+                                        |recordType|을 "`text`"로, |data|를 |source|로 설정합니다.
+                                    </li>
+                                    <li>
+                                        « |textRecord| » 목록을 |records|로 둡니다.
+                                    </li>
+                                    <li>
+                                        |source|의 records를 |records|로 설정합니다.
+                                    </li>
+                                </ol>
+                            </dd>
                             <dt>{{BufferSource}}</dt>
-                            <ul>
-                                <li>
-                                    |mimeRecord|를 |recordType|을 "`mime`", |data|를 |source|,
-                                    |mediaType|을 "`application/octet-stream`"으로 설정하여
-                                    초기화한 <a>NDEFRecord</a>로 둡니다.
-                                </li>
-                                <li>
-                                    |records|를 « |mimeRecord| » 목록으로 둡니다.
-                                </li>
-                                <li>
-                                    |source|의 records를 |records|로 설정합니다.
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        |mimeRecord|를 다음 항목이 설정된 <a>NDEFRecord</a>로 둡니다:
+                                        |recordType|을 "`mime`"로, |data|를 |source|로 설정하고
+                                        |mediaType|을 "`application/octet-stream`"으로 설정합니다.
+                                    </li>
+                                    <li>
+                                        « |mimeRecord| » 목록을 |records|로 둡니다.
+                                    </li>
+                                    <li>
+                                        |source|의 records를 |records|로 설정합니다.
+                                    </li>
+                                </ol>
+                            </dd>
                             <dt>{{NDEFMessageInit}}</dt>
-                            <ul>
-                                <li>
-                                    |source|의 records가 [= list/is empty =]라면,
-                                    {{TypeError}}를 [= exception/throw =] 합니다.
-                                </li>
-                                <li>
-                                    |recordsDepth|를 1 증가시킵니다.
-                                </li>
-                                <li>
-                                    |recordsDepth| > `32`라면, {{TypeError}}를 [= exception/throw =] 합니다.
-                                    <aside class="note">
-                                        실용적인 관점에서 NDEF 메시지를 저장할 수 있는 공간은 제한되어 있으므로,
-                                        이 사양은 개발자가 만날 가능성이 낮은 중첩 메시지의 깊이에 제한을 둡니다.
-                                        <a href="https://github.com/w3c/web-nfc/issues/620">issue #620</a> 참조.
-                                    </aside>
-                                </li>
-                            </ul>
-                            <dt>unmatched type</dt>
-                            <ul>
-                                <li>
-                                    {{TypeError}}를 [= exception/throw =] 합니다.
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        |source|의 records가 [= list/is empty =]이면 [= exception/throw =]
+                                        {{TypeError}}를 발생시킵니다.
+                                    </li>
+                                    <li>
+                                        |recordsDepth|를 1 증가시킵니다.
+                                    </li>
+                                    <li>
+                                        |recordsDepth| > `32`이면 {{TypeError}}를 [= exception/throw =]합니다.
+                                        <aside class="note">
+                                            실용적인 측면에서 저장 공간은 제한적이므로, 이 명세에서는
+                                            NDEF 메시지의 경우 중첩 메시지의 깊이에 한계를 둡니다.
+                                            개발자가 이 한계에 도달할 가능성은 낮습니다. 자세한 내용은
+                                            <a href="https://github.com/w3c/web-nfc/issues/620">
+                                                이슈 #620</a>을 참조하세요.
+                                        </aside>
+                                    </li>
+                                </ol>
+                            </dd>
                         </dl>
                     </li>
                     <li>
-                        이 단계들의 결과로 UA가 생성할 <a>NDEF message</a>에 대한 표기를 |output|으로 둡니다.
+                        |output|을 <a>NDEF 메시지</a>의 표기로 둡니다.
+                        이 단계의 결과로 UA가 생성할 메시지입니다.
                     </li>
                     <li>
-                        [= list/For each =] |record:NDEFRecordInit| ∈ |source|의 records <a>list</a>에 대해,
-                        다음 단계들을 실행합니다:
+                        <a>목록</a>의 |source|의 records에서 각 |record:NDEFRecordInit|에 대해
+                        다음 단계를 실행합니다:
                         <ol>
                             <li>
-                                |record:NDEFRecordInit|, |context|, |recordsDepth|로
-                                <a>create NDEF record</a>를 실행한 결과를 |ndef|로 두거나,
-                                기반 플랫폼이 |ndef|에 동등한 값을 제공하도록 합니다.
-                                알고리즘이 예외 |e|를 던지면, 그 예외 |e|를 [= exception/throw =] 합니다.
+                                |ndef|를 <a>NDEF 레코드 생성</a>을 실행한 결과로 둡니다.
+                                주어진 |record:NDEFRecordInit|, |context|, |recordsDepth| 또는
+                                기반 플랫폼이 동등한 값을 제공하는지 확인하고
+                                |ndef|에 대해.
                             </li>
                             <li>
-                                |output|에 |ndef|를 추가합니다.
+                                |ndef|를 |output|에 추가합니다.
                             </li>
                         </ol>
                     </li>
                     <li>
-                        |output|과 |context|로 <a>check created records</a>를 실행했을 때
-                        |error: Error|를 던지면, 그 |error|를 [= exception/throw =] 합니다.
+                        |output|과 |context|가 주어졌을 때 <a>생성된 레코드 확인</a>을 수행합니다.
                     </li>
                     <li>
                         |output|을 반환합니다.
@@ -2518,100 +2530,99 @@
             <section>
                 <h3>NDEF 레코드 생성</h3>
                 <div>
-                    |record:NDEFRecordInit|, |context:string|, |recordsDepth:unsigned short|가 주어졌을 때
-                    <dfn>create NDEF record</dfn>를 수행하려면, 다음 단계들을 실행합니다:
+                    주어진 |record:NDEFRecordInit|에 대해 <dfn>NDEF 레코드 생성</dfn>을 수행하려면,
+                    |context:string|, 그리고 |recordsDepth:unsigned short|에 대해 다음 단계를 실행합니다:
                     <ol data-link-for="NDEFRecordInit">
                         <li>
-                            UA가 생성할 <a>NDEF record</a>의 표현을 |ndef|로 둡니다.
+                            |ndef|를 UA가 생성할 <a>NDEF 레코드</a>의 표현으로 두며,
                         </li>
                         <li>
-                            |record|의 <a>id</a>가 undefined가 아니라면:
+                            |record|의 <a>id</a>가 undefined가 아니면:
                             <ul>
                                 <li>
-                                    |identifier|를 |record|의 <a>id</a>로 둡니다.
+                                    |record|의 <a>id</a>를 |identifier|로 둡니다.
                                 </li>
                                 <li>
-                                    |ndef|의 <a>IL field</a>를 `1`로 설정합니다.
+                                    |ndef|의 <a>IL 필드</a>를 `1`로 설정합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 <a>ID LENGTH field</a>를 |identifier|의 길이로 설정합니다.
+                                    |ndef|의 <a>ID LENGTH 필드</a>를 |identifier|의 길이로
+                                    설정합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 <a>ID field</a>를 |identifier|로 설정합니다.
+                                    |ndef|의 <a>ID 필드</a>를 |identifier|로 설정합니다.
                                 </li>
                             </ul>
                         </li>
                         <li>
-                            |record|의 <a>recordType</a>에 따라 아래 지정된 알고리즘을
-                            |record|, |ndef|, |context|, |recordsDepth|와 함께 호출하고 그 결과를 반환합니다.
-                            예외 |e|가 발생하면, 그 예외 |e|를 [= exception/throw =] 합니다.
+                            |record|의 <a>recordType</a>에 따라 분기합니다:
                             <dl>
                                 <dt>"`empty`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map empty record to NDEF</a>.
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>빈 레코드를 NDEF로 매핑</a>을 실행한 결과를 반환합니다.
+                                    |record|와 |ndef|가 주어졌을 때.
+                                </dd>
                                 <dt>"`text`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map text to NDEF</a>.
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>텍스트를 NDEF로 매핑</a>을 실행한 결과를 반환합니다.
+                                    |record|와 |ndef|가 주어졌을 때.
+                                </dd>
                                 <dt>"`url`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map a URL to NDEF</a>.
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>URL을 NDEF로 매핑</a>을 실행한 결과를 반환합니다.
+                                    |record|와 |ndef|가 주어졌을 때.
+                                </dd>
                                 <dt>"`mime`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map binary data to NDEF</a>.
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>이진 데이터를 NDEF로 매핑</a>을 실행한 결과를 반환합니다.
+                                    |record|와 |ndef|가 주어졌을 때.
+                                </dd>
                                 <dt>"`smart-poster`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map smart poster to NDEF</a>.
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>스마트 포스터를 NDEF로 매핑</a>을 실행한 결과를 반환합니다.
+                                    |record|, |ndef|, |recordsDepth|가 주어졌을 때.
+                                </dd>
                                 <dt>"`absolute-url`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map absolute-URL to NDEF</a>.
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>절대 URL을 NDEF로 매핑</a>을 실행한 결과를 반환합니다.
+                                    |record|, |ndef|, |context|가 주어졌을 때.
+                                </dd>
+                                <dt>그 외의 경우</dt>
+                                <dd>
+                                    <ol>
+                                        <li>
+                                            |record|의 <a>recordType</a>이 콜론으로 시작하면
+                                            `U+003A` (`:`):
+                                            <ol>
+                                                <li>
+                                                    |context|가 `""`이면(즉 |record|가 페이로드가 아니면
+                                                    다른 <a>NDEF 레코드</a>의), [= exception/throw =]
+                                                    {{TypeError}}를 발생시킵니다.
+                                                </li>
+                                                <li>
+                                                    <a>로컬 유형 검증</a> 단계를
+                                                    |record|의 <a>recordType</a>에 실행했을 때 false를 반환하면,
+                                                    [= exception/throw =] {{TypeError}}를 발생시킵니다.
+                                                </li>
+                                                <li>
+                                                    다음을 실행한 결과를 반환합니다:
+                                                    <a>로컬 유형을 NDEF로 매핑</a>에 |record|, |ndef|,
+                                                    |context|, |recordsDepth|를 전달합니다.
+                                                </li>
+                                            </ol>
+                                        </li>
+                                        <li>
+                                            |record|의 <a>recordType</a>에 대해 <a>외부 유형 검증</a>을 실행하여
+                                            true를 반환하면, 다음을 실행한 결과를 반환합니다:
+                                            <a>외부 데이터를 NDEF로 매핑</a>에 |record|, |ndef|,
+                                            |context|, |recordsDepth|를 전달합니다.
+                                        </li>
+                                        <li>
+                                            그렇지 않으면, [= exception/throw =] {{TypeError}}를 발생시킵니다.
+                                        </li>
+                                    </ol>
+                                </dd>
                             </dl>
-                        </li>
-                        <li>
-                            |record|의 <a>recordType</a>이 콜론 `U+003A` (`:`)로 시작한다면:
-                            <ul>
-                                <li>
-                                    |context|가 `""`(즉, |record|가 다른 <a>NDEF record</a>의 페이로드가 아님)이면,
-                                    {{TypeError}}를 [= exception/throw =] 합니다.
-                                </li>
-                                <li>
-                                    |record|의 <a>recordType</a>에 대해
-                                    <a>validate local type</a> 단계를 실행한 결과가 false이면,
-                                    {{TypeError}}를 [= exception/throw =] 합니다.
-                                </li>
-                                <li>
-                                    |record|, |ndef|, |context|, |recordsDepth|로
-                                    <a>map local type to NDEF</a>를 실행한 결과를 반환합니다.
-                                    예외 |e|가 발생하면, 그 예외 |e|를 [= exception/throw =] 합니다.
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
-                            |record|의 <a>recordType</a>에 대해 <a>validate external type</a>을 실행한 결과가 true이면,
-                            |record|, |ndef|, |context|, |recordsDepth|로
-                            <a>map external data to NDEF</a>를 반환합니다.
-                            예외 |e|가 발생하면, 그 예외 |e|를 [= exception/throw =] 합니다.
-                        </li>
-                        <li>
-                            그렇지 않다면, {{TypeError}}를 [= exception/throw =] 하고
-                            이 단계들을 중단합니다.
                         </li>
                     </ol>
                 </div>
@@ -2750,81 +2761,85 @@
             <section>
                 <h3>문자열을 NDEF로 매핑</h3>
                 <div>
-                    |record:NDEFRecordInit|, |ndef|가 주어졌을 때
-                    <dfn>map text to NDEF</dfn>를 수행하려면, 다음 단계들을 실행합니다:
+                    주어진 |record:NDEFRecordInit|와 |ndef|에 대해 <dfn>텍스트를 NDEF로 매핑</dfn>하려면,
+                    다음 단계를 실행합니다:
                     <p class="note">
-                        이는 클라이언트가 특별히 [=well-known type record=]에 텍스트를 쓰고자 할 때 유용합니다.
-                        다른 선택지로는 명시적인 텍스트 <a>MIME type</a>과 함께 "`mime`" 값을 사용하는 것이 있으며,
-                        예를 들어 "`text/xml`" 또는 "`text/vcard`"를 사용할 때 더 나은 구분이 가능합니다.
+                        이는 클라이언트가 특히 텍스트를 쓰려는 경우에 유용합니다
+                        [=well-known type record=]에.
+                        다른 방법으로는 "`mime`" 값을 사용하는 것입니다.
+                        명시적인 <a>MIME 유형</a> 텍스트 유형을 지정하면
+                        더 잘 구분할 수 있습니다. 예를 들어 "`text/xml`" 또는
+                        "`text/vcard`"를 사용하는 경우입니다.
                     </p>
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
                             |record|의 <a>mediaType</a>이 undefined가 아니면,
-                            {{TypeError}}를 [= exception/throw =] 합니다.
+                            [= exception/throw =] {{TypeError}}를 발생시킵니다.
                         </li>
                         <li>
-                            |record|의 <a>data</a> 타입이 {{DOMString}} 또는 {{BufferSource}}가 아니면,
-                            {{TypeError}}를 [= exception/throw =] 하고 이 단계들을 중단합니다.
+                            |record|의 <a>data</a> 유형이 {{DOMString}}도 아니고
+                            {{BufferSource}}도 아니면, [= exception/throw =] {{TypeError}}를 발생시키고
+                            이 단계를 중단합니다.
                         </li>
                         <li>
                             |documentLanguage:string|을 [=document element=]의
                             <a>lang</a> 속성으로 둡니다.
                         </li>
                         <li>
-                            |documentLanguage|가 빈 문자열이면, "`en`"으로 설정합니다.
+                            |documentLanguage|가 빈 문자열이면 이를 "`en`"으로 설정합니다.
                         </li>
                         <li>
-                            |language:string|을 |record|의 <a>lang</a>이 [= map/exists =]하면 그 값으로,
-                            아니면 |documentLanguage|로 둡니다.
-                        </li>
-                        <li>|record|의 <a>data</a> 타입에 따라 분기합니다:
-                            <dl>
-                                <dt>{{DOMString}}</dt>
-                                <ol>
-                                    <li>
-                                        |record|의 <a>encoding</a>이 undefined가 아니면서
-                                        "`utf-8`"이 아니면, {{TypeError}}를 [= exception/throw =] 하고
-                                        이 단계들을 중단합니다.
-                                    </li>
-                                    <li>
-                                        |encoding label:string|을 "`utf-8`"로 둡니다.
-                                    </li>
-                                </ol>
-                                <dt>{{BufferSource}}</dt>
-                                <ol>
-                                    <li>
-                                        |encoding label:string|을 |record|의 <a>encoding</a>이
-                                        [= map/exists =]하면 그 값으로, 아니면 "`utf-8`"로 둡니다.
-                                    </li>
-                                    <li>
-                                        |encoding label|이 "`utf-8`", "`utf-16`",
-                                        "`utf-16le`", "`utf-16be`" 중 하나가 아니면 {{TypeError}}를
-                                        [= exception/throw =] 합니다.
-                                    </li>
-                                </ol>
-                            </dl>
+                            |record|의 <a>lang</a>가 [= map/exists =]하면 |language:string|로 두고,
+                            그렇지 않으면 |documentLanguage|로 둡니다.
                         </li>
                         <li>
-                            |encoding name|을 |encoding label|에서
-                            <a data-cite="encoding#concept-encoding-get">obtained</a>한
-                            [=encoding/name|name=]으로 둡니다.
+                            |encoding label:string|을 "`utf-8`"로 둡니다.
                         </li>
                         <li>
-                            |header:byte|를 다음 방식으로 구성한 <a>byte</a>로 둡니다:
+                            |record|의 <a>data</a> 유형이 {{DOMString}}이면:
                             <ol>
                                 <li>
-                                    |encoding name|이 UTF-8과 같으면 비트 `7`을 `0`으로,
-                                    아니면 `1`로 설정합니다.
+                                    |record|의 <a>encoding</a>이 undefined도 아니고
+                                    "`utf-8`"도 아니면, [= exception/throw =] {{TypeError}}를 발생시킵니다.
+                                </li>
+                            </ol>
+                        </li>
+                        <li>
+                            그렇지 않으면:
+                            <ol>
+                                <li>
+                                    |record|의 <a>encoding</a>이 [= map/exists =]하면
+                                    |encoding label|을 |record|의 <a>encoding</a>으로 설정합니다.
                                 </li>
                                 <li>
-                                    비트 `6`을 `0`(예약됨)으로 설정합니다.
+                                    |encoding label|이 "`utf-8`", "`utf-16`",
+                                    "`utf-16le`" 또는 "`utf-16be`"와 같지 않으면, [= exception/throw =]
+                                    {{TypeError}}를 발생시킵니다.
+                                </li>
+                            </ol>
+                        </li>
+                        <li>
+                            |encoding name|을 [=encoding/name|name=]으로 둡니다.
+                            <a data-cite="encoding#concept-encoding-get">가져온</a>
+                            |encoding label|에서.
+                        </li>
+                        <li>
+                            |header:byte|를 다음과 같이 구성된 <a>바이트</a>로 둡니다:
+                            <ol>
+                                <li>
+                                    |encoding name|이 UTF-8과 같으면 비트 `7`의 값을
+                                    `0`으로 설정하고, 그렇지 않으면 값을 `1`로 설정합니다.
                                 </li>
                                 <li>
-                                    |languageLength:octet|을 |language| <a>string</a>의 길이로 둡니다.
+                                    비트 `6`의 값을 `0`(예약됨)으로 설정합니다.
+                                </li>
+                                <li>
+                                    |languageLength:octet|을 |language| <a>문자열</a>의
+                                    길이로 둡니다.
                                 </li>
                                 <li>
                                     |languageLength|를 6비트에 저장할 수 없으면
-                                    (|languageLength| > 63), {{SyntaxError}}를 [= exception/throw =] 합니다.
+                                    (|languageLength| > 63), [= exception/throw =] {{SyntaxError}}를 발생시킵니다.
                                 </li>
                                 <li>
                                     비트 `5`부터 비트 `0`까지를 |languageLength|로 설정합니다.
@@ -2832,62 +2847,53 @@
                             </ol>
                         </li>
                         <li>
-                            |data:byte sequence|를 빈 [= byte sequence =]로 둡니다.
+                            빈 [= byte sequence =]로 |data:byte sequence|를 둡니다.
                             <ol>
                                 <li>
-                                    |data|의 첫 번째 <a>byte</a>(위치 0)를 |header|로 설정합니다.
+                                    |data|의 첫 번째 <a>바이트</a>(위치 0)를 |header|로 설정합니다.
                                 </li>
                                 <li>
-                                    |data|의 위치 1(두 번째 <a>byte</a>)부터
-                                    위치 |languageLength|까지를 |language|로 설정합니다.
+                                    위치 1(두 번째 <a>바이트</a>)부터 위치 |languageLength|까지의 값을
+                                    |data|에서 |language|로 설정합니다.
                                 </li>
-                                <li>|record|의 <a>data</a> 타입에 따라 분기합니다:
-                                    <dl>
-                                        <dt>{{DOMString}}</dt>
-                                        <ol>
-                                            <li>
-                                                |record|의 <a>data</a>에 <a>UTF-8 encode</a>를 실행하여
-                                                얻은 <a data-cite="encoding#concept-stream">byte stream</a>을
-                                                |stream:byte stream|으로 둡니다.
-                                            </li>
-                                            <li>
-                                                <a data-cite="encoding#concept-stream-read">Read</a>를 사용해
-                                                |stream|에서 |data|로 바이트를 읽어들입니다
-                                                (위치 |languageLength| + 1부터),
-                                                <a data-cite="encoding#concept-stream-read">read</a>가
-                                                <a data-cite="encoding#end-of-stream">end-of-stream</a>을
-                                                반환할 때까지 계속합니다.
-                                            </li>
-                                        </ol>
-                                        <dt>{{BufferSource}}</dt>
-                                        <ol>
-                                            <li>
-                                                |record|의 <a>data</a>에서 바이트를
-                                                |data|에 설정합니다(위치 |languageLength| + 1부터).
-                                            </li>
-                                        </ol>
-                                    </dl>
+                                <li>
+                                    |record|의 <a>data</a> 유형이 {{DOMString}}이면:
+                                    <ol>
+                                        <li>
+                                            |stream:byte stream|을 다음 실행 결과로 둡니다:
+                                            <a data-cite="encoding#concept-stream">바이트 스트림</a>:
+                                            |record|의 <a>data</a>에 <a>UTF-8 인코딩</a>을 실행한 결과입니다.
+                                        </li>
+                                        <li>
+                                            <a data-cite="encoding#concept-stream-read">읽기</a> 바이트를
+                                            |stream|에서 |data|로 (위치 |languageLength| + 1부터) 읽어옵니다
+                                            <a data-cite="encoding#concept-stream-read">읽기</a>가
+                                            <a data-cite="encoding#end-of-stream">스트림 종료</a>를 반환할 때까지.
+                                        </li>
+                                    </ol>
+                                </li>
+                                <li>
+                                    그렇지 않으면, |record|의 <a>data</a>에서 가져온 바이트를 |data|에 설정합니다
+                                    (위치 |languageLength| + 1부터).
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |length:unsigned long|을 |data|의 [=byte sequence/length=]로 설정합니다.
+                            |data|의 [=byte sequence/length=]를 |length:unsigned long|로 설정합니다.
                         </li>
                         <li>
-                            <ol>
-                                <li>
-                                    |ndef|의 <a>TNF field</a>를 `1`([=well-known type record=])로 설정합니다.
-                                </li>
-                                <li>
-                                    |ndef|의 <a>TYPE field</a>를 "`T`"(`0x54`)로 설정합니다.
-                                </li>
-                                <li>
-                                    |ndef|의 <a>PAYLOAD LENGTH field</a>를 |length|로 설정합니다.
-                                </li>
-                                <li>
-                                    |length| > `0`이면, |ndef|의 <a>PAYLOAD field</a>를 |data|로 설정합니다.
-                                </li>
-                            </ol>
+                            |ndef|의 <a>TNF 필드</a>를 `1`로 설정합니다 (
+                            [=well-known type record=]).
+                        </li>
+                        <li>
+                            |ndef|의 <a>TYPE 필드</a>를 "`T`" (`0x54`)로 설정합니다.
+                        </li>
+                        <li>
+                            |ndef|의 <a>PAYLOAD LENGTH 필드</a>를 |length|로 설정합니다.
+                        </li>
+                        <li>
+                            |length| > `0`이면, |ndef|의 <a>PAYLOAD 필드</a>를
+                            |data|로 설정합니다.
                         </li>
                         <li>
                             |ndef|를 반환합니다.
@@ -3299,89 +3305,97 @@
             <section>
                 <h3><strong>makeReadOnly()</strong> 메서드</h3>
                 <div id="steps-make-read-only">
-                    <dfn>NDEFReader.makeReadOnly</dfn> 메서드는 호출될 때
-                    <dfn>make an NFC tag permanently read-only</dfn> 알고리즘을 반드시 실행해야 합니다:
+                    다음
+                    <dfn>NDEFReader.makeReadOnly</dfn> 메서드는 호출되면 반드시
+                    <dfn>NFC 태그를 영구적으로 읽기 전용으로 만들기</dfn> 알고리즘을 실행해야 합니다:
                     <ol class=algorithm>
                         <li>
-                            |p:Promise|를 새로운 {{Promise}} 객체로 둡니다.
+                            새 {{Promise}} 객체를 |p:Promise|로 둡니다.
                         </li>
                         <li>
-                            현재 활성 <a>top-level browsing context</a>에서 실행 중이 아니면,
-                            |p|를 {{"InvalidStateError"}}로 거부하고 |p|를 반환합니다.
+                            현재 활성 상태인 <a>최상위
+                                브라우징 컨텍스트</a>에서 실행 중이 아니면, |p|를
+                            {{"InvalidStateError"}}로 거부하고 |p|를 반환합니다.
                         </li>
                         <li>
-                            |options:NDEFMakeReadOnlyOptions|를 첫 번째 인자로 둡니다.
+                            첫 번째 인수를 |options:NDEFMakeReadOnlyOptions|로 둡니다.
                         </li>
                         <li>
-                            |signal:AbortSignal|을, 존재한다면 |options|의 signal 딕셔너리 멤버로,
-                            그렇지 않다면 null로 둡니다.
+                            |signal:AbortSignal|을 |options|의 사전 멤버로 둡니다.
+                            같은 이름의 멤버가 있으면 그 값으로, 그렇지 않으면 null로 둡니다.
                         </li>
                         <li>
-                            |signal|이 [= AbortSignal/aborted =]라면,
-                            |signal|의 [=AbortSignal/abort reason=]으로 |p|를 거부하고 |p|를 반환합니다.
+                            |signal|이 [= AbortSignal/aborted =] 상태이면 |p|를
+                            |signal|의 [=AbortSignal/abort reason=]으로 거부하고 |p|를 반환합니다.
                         </li>
                         <li>
-                            |signal|이 null이 아니라면,
+                            |signal|이 null이 아니면,
                             <a data-cite="dom#abortsignal-abort-algorithms">
-                                다음 중단 단계를 추가</a>합니다:
+                                다음 중단 단계</a>를 |signal|에 추가합니다:
                             <ol>
                                 <li>
-                                    <a>environment settings object</a>에서
-                                    <a>abort a pending make read-only operation</a>을 실행합니다.
+                                    <a>환경 설정 객체</a>에서
+                                    <a>대기 중인 읽기 전용 설정 작업을 중단하는</a> 단계를 실행합니다.
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |p|에 [=promise/React=]합니다:
+                            |p|에 대해 [=promise/React=]를 실행합니다:
                             <ol>
                                 <li>
-                                    |p|가 해결(이행 또는 거부)되었다면,
-                                    존재할 경우 <a>pending makeReadOnly tuple</a>을 정리합니다.
+                                    |p|가 결정되었고(이행 또는 거부), 다음 조건이 충족되면
+                                    <a>대기 중인 makeReadOnly 튜플</a>의 프라미스가 |p|인 경우 비울 대상은
+                                    <a>대기 중인 makeReadOnly 튜플</a>입니다.
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |p|를 반환하고 다음 단계들을 <a>in parallel</a>로 실행합니다:
+                            |p|를 반환하고 다음 단계를 <a>병렬로</a> 실행합니다:
                             <ol>
                                 <li>
-                                    <a>obtain permission</a> 단계가 false를 반환하면,
-                                    |p|를 {{"NotAllowedError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    <a>권한 획득</a> 단계의 결과가 false이면,
+                                    {{"NotAllowedError"}}로 |p|를 거부하고
+                                    이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    기반 <a>NFC Adapter</a>가 없거나 연결을 수립할 수 없다면,
-                                    |p|를 {{"NotSupportedError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    기반 <a>NFC 어댑터</a>가 없거나 연결을
+                                    설정할 수 없으면, |p|를
+                                    {{"NotSupportedError"}}
+                                    로 거부하고 이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    UA가 기반 <a>NFC Adapter</a>에 접근할 수 없다면(예: 사용자 환경설정),
-                                    |p|를 {{"NotReadableError"}}로 거부하고
-                                    이 단계들을 중단합니다.
+                                    UA가 기반 <a>NFC 어댑터</a>에 액세스할 수 없는 경우
+                                    (예: 사용자 설정에 따라), |p|를
+                                    {{"NotReadableError"}}
+                                    로 거부하고 이 단계를 중단합니다.
                                 </li>
                                 <li>
-                                    구현은 |p|를 {{"NotSupportedError"}}로 거부하고
-                                    이 단계들을 중단할 수 있습니다.
+                                    구현은 |p|를
+                                    {{"NotSupportedError"}}
+                                    로 거부하고 이 단계를 중단할 수 있습니다.
                                     <p class="note">
-                                        UA는 이 시점에서 작업을 중단할 수 있습니다.
-                                        종료 사유는 구현 상세에 따릅니다.
-                                        예를 들어, 구현이 요청된 작업을 지원할 수 없을 수 있습니다.
+                                        UA는 이 시점에서 중단할 수 있습니다. 종료 이유는
+                                        구현 세부 사항입니다. 예를 들어, 구현이 요청된 작업을
+                                        지원하지 못할 수 있습니다.
                                     </p>
                                 </li>
                                 <li>
-                                    <a>abort a pending make read-only operation</a>을 시도합니다.
+                                    <a>대기 중인 읽기 전용 설정 작업 중단</a>을 시도합니다.
                                     <p class="note">
-                                        읽기 전용 설정 작업은 이전에 설정된 모든 읽기 전용 설정 작업을 대체합니다.
+                                        읽기 전용 설정 작업은 이전에 설정된 모든
+                                        읽기 전용 설정 작업을 대체합니다.
                                     </p>
                                 </li>
                                 <li>
-                                    <a>pending makeReadOnly tuple</a>을 (`this`, |p|)로 설정합니다.
+                                    <a>대기 중인 makeReadOnly 튜플</a>을 (|p|, `this`)로 설정합니다.
                                 </li>
                                 <li>
-                                    <a>NFC tag</a> |device|가 통신 범위에 들어올 때마다
-                                    <a>start the NFC make read-only</a> 단계를 실행합니다.
+                                    <a>NFC 읽기 전용 설정 시작</a> 단계는
+                                    <a>NFC 태그</a> |device|가 통신 범위에 들어올 때마다 실행합니다.
                                     <p class="note">
-                                        <a>NFC is suspended</a>인 경우, 사용자가 프라미스를 중단하거나
-                                        <a>NFC tag</a>가 통신 범위에 들어올 때까지 계속 대기합니다.
+                                        <a>NFC가 중단된</a> 경우, 프라미스가
+                                        사용자에 의해 중단되거나 <a>NFC 태그</a>가 통신 범위에
+                                        들어올 때까지 계속 기다립니다.
                                     </p>
                                 </li>
                             </ol>
@@ -3391,38 +3405,42 @@
                 </div>
 
                 <div id="steps-start-nfc-make-read-only">
-                    <dfn>start the NFC make read-only</dfn>를 수행하려면, 다음 단계들을 실행합니다:
+                    <dfn>NFC 읽기 전용 설정을 시작</dfn>하려면 다음 단계를 실행합니다:
                     <ol class=algorithm>
                         <li>
-                            |p:Promise|를 <a>pending makeReadOnly tuple</a>의 promise로 둡니다.
+                            <a>대기 중인 makeReadOnly 튜플</a>의 프라미스를 |p:Promise|로 둡니다.
                         </li>
                         <li>
-                            근접 범위의 <a>NFC tag</a>가 포맷팅을 위한 <a>NDEF</a> 기술을
-                            노출하지 않으면, |p|를 {{"NotSupportedError"}}로 거부하고
+                            근접 범위에 있는 <a>NFC 태그</a>가
+                            포맷용 <a>NDEF</a> 기술을 노출하지 않으면,
+                            {{"NotSupportedError"}}로 |p|를 거부하고
                             |p|를 반환합니다.
                         </li>
                         <li>
-                            <a href="#nfc-is-suspended">NFC is not suspended</a>임을 검증합니다.
+                            <a href="#nfc-is-suspended">NFC가 중단되지 않았는지</a> 확인합니다.
                         </li>
                         <li>
-                            성공 시 다음 단계들을 실행합니다:
+                            성공하면 다음 단계를 실행합니다:
                             <ol>
                                 <li>
-                                    통신 범위에 있는 <a>NFC adapter</a>를 사용하여
-                                    |device|를 영구적으로 읽기 전용으로 만듭니다.
-                                </li><li>
-                                작업이 실패하면, |p|를 {{"NetworkError"}}로 거부하고
-                                이 단계들을 중단합니다.
+                                    |device|를 영구적으로 읽기 전용으로 설정합니다.
+                                    이를 위해 |device|와 통신 범위에 있는 <a>NFC 어댑터</a>를 사용합니다.
+                                </li>
+                                <li>
+                                    작업이 실패하면 |p|를
+                                    {{"NetworkError"}}
+                                    로 거부하고 이 단계를 중단합니다.
+                                </li>
+                                <li>
+                                    작업이 완료되면 |p|를 이행합니다.
+                                </li>
+                                <p class="note">
+                                    이 작업은 단방향 프로세스이며 되돌릴 수 없습니다.
+                                    NFC 태그를 읽기 전용으로 설정하면 더 이상 기록할 수
+                                    없습니다.
+                                </p>
+                            </ol>
                         </li>
-                        <li>
-                            작업이 완료되면, |p|를 이행합니다.
-                        </li>
-                        <p class="note">
-                            이 작업은 일방향이며 되돌릴 수 없습니다.
-                            NFC 태그가 읽기 전용으로 설정되면 더 이상 쓸 수 없습니다.
-                        </p>
-                    </ol>
-                    </li>
                     </ol>
                 </div>
             </section>
@@ -3720,11 +3738,10 @@
                                 |messageEnd|가 true이면,
                                 <ol>
                                     <li>
-                                        |records|와 |context|로 <a>check parsed records</a>를 실행했을 때
-                                        |error|를 던지면, |promise|를 |error|로 거부하고 이 단계들을 중단합니다.
+                                        |records|와 |context|가 주어졌을 때 <a>파싱된 레코드 확인</a>을 실행합니다.
                                     </li>
                                     <li>
-                                        그렇지 않으면 이 하위 단계들을 중단합니다(루프 종료).
+                                        이 하위 단계를 중단합니다(반복을 종료합니다).
                                     </li>
                                 </ol>
                             </li>
@@ -3774,11 +3791,11 @@
             <section>
                 <h3>NDEF 레코드 파싱</h3>
                 <div>
-                    |ndef|, |context:string|가 주어졌을 때 |record:NDEFRecord|로
-                    <dfn>parse an NDEF record</dfn>를 수행하려면, 다음 단계들을 실행합니다:
+                    |ndef|와 |context:string|가 주어졌을 때 <dfn>NDEF 레코드 파싱</dfn>으로
+                    |record:NDEFRecord|를 생성하려면 다음 단계를 실행합니다:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
-                            |record|의 <a>id</a>를 |ndef|의 |id:string|으로 설정합니다.
+                            |record|의 <a>id</a>를 |ndef|의 |id:string|로 설정합니다.
                         </li>
                         <li>
                             |record|의 <a>lang</a>을 null로 설정합니다.
@@ -3787,8 +3804,8 @@
                             |record|의 <a>encoding</a>을 null로 설정합니다.
                         </li>
                         <li>
-                            |ndef|의 |typeNameField:number|(<a>TNF field</a>)가 `0`
-                            (<a>empty record</a>)이면:
+                            |ndef|의 |typeNameField:number|(<a>TNF 필드</a>)가 `0`이면
+                            (<a>빈 레코드</a>):
                             <ol>
                                 <li>
                                     |record|의 <a>id</a>를 null로 설정합니다.
@@ -3805,85 +3822,92 @@
                             </ol>
                         </li>
                         <li>
-                            |ndef|의 |typeNameField|가 `1`([=well-known type record=])이면,
+                            그렇지 않고 |ndef|의 |typeNameField|가 `1`([=well-known type record=])이면
+                            다음을 수행합니다:
                             <ol>
                                 <li>
                                     |ndef|의 |type:string|이 <strong>"`T`" (`0x54`)</strong>이면,
-                                    |ndef|에 대해 <a>parse an NDEF text record</a>를 실행한 결과를
-                                    |record|로 설정합니다.
+                                    다음을 실행한 결과로 |record|를 설정합니다:
+                                    <a>NDEF 텍스트 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 |type:string|이 <strong>"`U`" (`0x55`)</strong>이면,
-                                    |ndef|에 대해 <a>parse an NDEF URL record</a>를 실행한 결과를
-                                    |record|로 설정합니다.
+                                    그렇지 않고 |ndef|의 |type:string|이 <strong>"`U`" (`0x55`)</strong>이면,
+                                    다음을 실행한 결과로 |record|를 설정합니다:
+                                    <a>NDEF URL 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 |type:string|이 <strong>"`Sp`" (`0x53` `0x70`)</strong>이면,
-                                    |ndef|에 대해 <a>parse an NDEF smart-poster record</a>를 실행한 결과를
-                                    |record|로 설정합니다.
+                                    그렇지 않고 |ndef|의 |type:string|이 <strong>"`Sp`" (`0x53` `0x70`)</strong>이면,
+                                    다음을 실행한 결과로 |record|를 설정합니다:
+                                    <a>NDEF 스마트 포스터 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 |type:string|이 <strong>"`s`" (`0x73`)</strong>이고
+                                    그렇지 않고 |ndef|의 |type:string|이 <strong>"`s`" (`0x73`)</strong>이고
                                     |context|가 `"smart-poster"`와 같으면,
-                                    |ndef|에 대해 <a>parse a smart-poster size record</a>를 실행한 결과를
-                                    |record|로 설정합니다.
+                                    다음을 실행한 결과로 |record|를 설정합니다:
+                                    <a>스마트 포스터 크기 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 |type:string|이 <strong>"`t`" (`0x74`)</strong>이고
+                                    그렇지 않고 |ndef|의 |type:string|이 <strong>"`t`" (`0x74`)</strong>이고
                                     |context|가 `"smart-poster"`와 같으면,
-                                    |ndef|에 대해 <a>parse a smart-poster type record</a>를 실행한 결과를
-                                    |record|로 설정합니다.
+                                    다음을 실행한 결과로 |record|를 설정합니다:
+                                    <a>스마트 포스터 유형 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 |type:string|이 <strong>"`act`" (`0x61` `0x63` `0x74`)
+                                    그렇지 않고 |ndef|의 |type:string|이 <strong>"`act`" (`0x61` `0x63` `0x74`)
                                     </strong>이고 |context|가 `"smart-poster"`와 같으면,
-                                    |ndef|에 대해 <a>parse a smart-poster action record</a>를 실행한 결과를
-                                    |record|로 설정합니다.
+                                    다음을 실행한 결과로 |record|를 설정합니다:
+                                    <a>스마트 포스터 동작 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                 </li>
                                 <li>
-                                    |ndef|의 |type:string|에 대해 <a>validate local type</a> 단계를 실행한
-                                    결과가 true이면,
+                                    그렇지 않고 <a>로컬 유형 검증</a> 단계를
+                                    |ndef|의 |type:string|에 대해 실행했을 때 true를 반환하면,
                                     <ol>
                                         <li>
                                             |context|가 `"external"` 또는 `"smart-poster"`가 아니면,
-                                            {{TypeError}}를 [= exception/throw =] 합니다.
+                                            [= exception/throw =] {{TypeError}}를 발생시킵니다.
                                         </li>
                                         <li>
-                                            |ndef|에 대해 <a>parse a local type record</a>를 실행한 결과를
-                                            |record|로 설정합니다.
+                                            다음을 실행한 결과로 |record|를 설정합니다:
+                                            <a>로컬 유형 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                                         </li>
                                     </ol>
                                 </li>
                                 <li>
-                                    그렇지 않으면 {{TypeError}}를 [= exception/throw =] 합니다.
+                                    그렇지 않으면 [= exception/throw =] {{TypeError}}를 발생시킵니다.
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |ndef|의 |typeNameField|가 `2`(<a>MIME type record</a>)이면,
-                            |ndef|에 대해 <a>parse an NDEF MIME type record</a>를 실행한 결과를
-                            |record|로 설정하거나, 기반 플랫폼이 |record| 객체 속성에
-                            동등한 값을 제공하도록 합니다.
+                            그렇지 않고 |ndef|의 |typeNameField|가 `2`(<a>MIME 유형 레코드</a>)이면,
+                            |record|를 다음 실행 결과로 설정합니다:
+                            <a>NDEF MIME 유형 레코드 파싱</a>을 |ndef|에 대해 수행하거나,
+                            기반 플랫폼이 |record| 객체의 속성과
+                            동등한 값을 제공하는지 확인합니다.
                         </li>
                         <li>
-                            |ndef|의 |typeNameField|가 `3`(<a>absolute-URL record</a>)이면,
-                            |ndef|에 대해 <a>parse an NDEF absolute-URL record</a>를 실행한 결과를
-                            |record|로 설정합니다.
+                            그렇지 않고 |ndef|의 |typeNameField|가 `3`(<a>절대 URL 레코드</a>)이면,
+                            다음을 실행한 결과로 |record|를 설정합니다:
+                            <a>NDEF 절대 URL 레코드 파싱</a>을 |ndef|에 대해 수행합니다.
                         </li>
                         <li>
-                            |ndef|의 |typeNameField|가 `4`(<a>external type record</a>)이면,
-                            |ndef|에 대해 <a>parse an NDEF external type record</a>를 실행한 결과를
-                            |record|로 설정하거나, 기반 플랫폼이 |record| 객체 속성에
-                            동등한 값을 제공하도록 합니다.
+                            그렇지 않고 |ndef|의 |typeNameField|가 `4`(<a>외부 유형 레코드</a>)이면,
+                            |record|를 다음 실행 결과로 설정합니다:
+                            <a>NDEF 외부 유형 레코드 파싱</a>을 |ndef|에 대해 수행하거나,
+                            기반 플랫폼이 |record| 객체의 속성과
+                            동등한 값을 제공하는지 확인합니다.
                         </li>
                         <li>
-                            |ndef|의 |typeNameField|가 `5`(<a>unknown record</a>)이면,
-                            |ndef|에 대해 <a>parse an NDEF unknown record</a>를 실행한 결과를
-                            |record|로 설정하거나, 기반 플랫폼이 |record| 객체 속성에
-                            동등한 값을 제공하도록 합니다.
+                            그렇지 않고 |ndef|의 |typeNameField|가 `5`(<a>알 수 없는 레코드</a>)이면
+                            다음 실행 결과로 |record|를 설정합니다:
+                            <a>NDEF 알 수 없는 레코드 파싱</a>을 |ndef|에 대해 수행하거나,
+                            기반 플랫폼이 |record| 객체의
+                            속성과 동등한 값을 제공하는지 확인합니다.
                         </li>
                         <li>
-                            그렇지 않으면 {{TypeError}}를 [= exception/throw =] 합니다.
+                            그렇지 않으면 [= exception/throw =] {{TypeError}}를 발생시킵니다.
+                        </li>
+                        <li>
+                            |record|를 반환합니다.
                         </li>
                     </ol>
                 </div>
@@ -3918,7 +3942,7 @@
                             <a>ASCII decode</a>를 실행한 결과로 둡니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a> 중
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>PAYLOAD field</a> 중
                             나머지 부분의 <a>byte sequence</a>로 둡니다
                             (|header|와 |languageLength| 바이트를 제외).
                         </li>
@@ -3995,7 +4019,7 @@
                             |record|의 <a>data</a>를 null로 설정하고 |record|를 반환합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로 둡니다.
                         </li>
                         <li>
@@ -4043,7 +4067,7 @@
                             |record|의 <a>data</a>를 null로 설정하고 |record|를 반환합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로 둡니다.
                         </li>
                         <li>
@@ -4073,7 +4097,7 @@
                             {{TypeError}}를 [= exception/throw =] 합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로 둡니다.
                         </li>
                         <li>
@@ -4100,7 +4124,7 @@
                             |record|의 <a>mediaType</a>을 null로 설정합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로 둡니다.
                             <p class="note">
                                 애플리케이션은 이를 [[RFC2048]] 미디어 타입을 담은 문자열로 파싱하여,
@@ -4131,7 +4155,7 @@
                             {{TypeError}}를 [= exception/throw =] 합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로 둡니다.
                         </li>
                         <li>
@@ -4162,7 +4186,7 @@
                             |record|의 <a>mediaType</a>을 null로 설정합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를 |ndef|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로 둡니다.
                         </li>
                         <li>
@@ -4189,7 +4213,7 @@
                             <a>serialize a MIME type</a>을 실행한 결과로 설정합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를, 존재하면 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를, 존재하면 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로, 그렇지 않으면 null로 둡니다.
                         </li>
                         <li>
@@ -4215,7 +4239,7 @@
                             |record|의 <a>mediaType</a>을 null로 설정합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를 |ndefRecords|의 <a>TYPE field</a>의
+                            |buffer:byte sequence|를 |ndefRecord|의 <a>TYPE field</a>의
                             <a>byte sequence</a>로 둡니다.
                         </li>
                         <li>
@@ -4263,7 +4287,7 @@
                             |record|의 <a>mediaType</a>을 null로 설정합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를, 존재하면 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를, 존재하면 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로, 그렇지 않으면 null로 둡니다.
                         </li>
                         <li>
@@ -4289,7 +4313,7 @@
                             |record|의 <a>mediaType</a>을 null로 설정합니다.
                         </li>
                         <li>
-                            |buffer:byte sequence|를, 존재하면 |ndefRecords|의 <a>PAYLOAD field</a>의
+                            |buffer:byte sequence|를, 존재하면 |ndefRecord|의 <a>PAYLOAD field</a>의
                             <a>byte sequence</a>로, 그렇지 않으면 null로 둡니다.
                         </li>
                         <li>
