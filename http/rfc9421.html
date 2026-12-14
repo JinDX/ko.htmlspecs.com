@@ -1389,16 +1389,16 @@
                         </div>
                         <div id="rfc.section.1.4.p.2">
                             <ul>
-                                <li>Covered Components 목록(<a href="#covered-components"
-                                        title="HTTP Message Components">섹션 2</a>) 및 요구되거나 기대되는 서명 매개변수(<a
-                                        href="#signature-params" title="Signature Parameters">섹션 2.3</a>)의 집합. 예를 들어, 인증
+                                <li>Covered Components 목록에 포함할 것으로 기대되고 포함해야 하는 구성요소 식별자(<a href="#covered-components"
+                                        title="HTTP Message Components">섹션 2</a>) 및 서명 매개변수(<a
+                                        href="#signature-params" title="Signature Parameters">섹션 2.3</a>)의 집합. 예를 들어 인가
                                     프로토콜은 Authorization
-                                    필드를 포함하도록 요구하여 인증 자격 증명을 보호하고 서명 매개변수에 <span class="tt">created</span>
+                                    필드를 서명 대상에 포함하도록 요구하여 인가 자격 증명을 보호하고 서명 매개변수에 <span class="tt">created</span>
                                     매개변수(<a href="#signature-params" title="Signature Parameters">섹션 2.3</a>)를 포함하도록
                                     요구할 수 있습니다. 반면에 의미상 관련된 HTTP 메시지 콘텐츠를 기대하는 API는 <a href="#RFC9530"><cite
                                             title="Digest Fields">[DIGEST]</cite></a>에 정의된 Content-Digest 필드의 존재 및 포함을
                                     요구하고,
-                                    API 고유의 <span class="tt">tag</span> 매개변수 값을 요구할 수도 있습니다.</li>
+                                    서명 매개변수 중 <span class="tt">tag</span>(<a href="#signature-params" title="Signature Parameters">섹션 2.3</a>)에 API 고유의 값을 사용하도록 요구할 수도 있습니다.</li>
                                 <li>필수 또는 기대되는 Covered Component 필드나 매개변수의 예상된 Structured Field 타입(<a
                                         href="#RFC8941"><cite
                                             title="Structured Field Values for HTTP">[STRUCTURED-FIELDS]</cite></a>).
@@ -1822,8 +1822,8 @@ Example-Dict:  a=1, b=2;x=1;y=2, c=(a   b    c), d
                             <h4 id="rfc.section.2.1.3"><a href="#rfc.section.2.1.3">2.1.3.</a>&nbsp;<a
                                     href="#http-field-byte-sequence">이진 래핑된 HTTP 필드</a></h4>
                             <div id="rfc.section.2.1.3.p.1">
-                                <p>문제가 되는 직렬화(특히 여러 값을 단일 행으로 결합할 때의 문제)를 야기할 것으로 애플리케이션이
-                                    아는 HTTP 필드의 값에 대해서는, 서명자는 구성요소 식별자에 <span class="tt">bs</span>
+                                <p>HTTP 필드 값의 직렬화에 문제가 생긴다는 것을 애플리케이션이 알고 있다면, 특히 <a href="#security-non-list" title="Non-List Field Values">섹션 7.5.6</a>에서 설명하듯이 여러 값을 한 줄로 결합할 때
+                                    문제가 생긴다면, 서명자는 구성요소 식별자에 <span class="tt">bs</span>
                                     매개변수를 포함하는 것이 권장됩니다(<em class="bcp14">SHOULD</em>). 이 매개변수는 필드 값들이
                                     결합되기 전에 이진 구조로 래핑되어야 함을 나타냅니다.</p>
                             </div>
@@ -1843,11 +1843,11 @@ Example-Dict:  a=1, b=2;x=1;y=2, c=(a   b    c), d
                                         <div>
                                             <dl>
                                                 <dt>11.</dt>
-                                                <dd>필드 값에서 앞뒤 공백을 제거합니다(규격 준수 구현에서는 no-op).</dd>
+                                                <dd>필드 값에서 앞뒤 공백을 제거합니다. HTTP 필드 값은 앞뒤 공백을 허용하지 않으므로 규격을 준수하는 구현에서는 이 단계에서 아무것도 바뀌지 않습니다.</dd>
                                                 <dt>12.</dt>
                                                 <dd>행 내의 오래된 줄 접기(obs-fold)를 제거하고 이를 단일 공백(" ")으로
-                                                    대체합니다(RFC 9112 섹션 5.2 참조). 이 동작은 HTTP/1.1에 특화된
-                                                    동작입니다.</dd>
+                                                    대체합니다(<a href="#RFC9112"><cite title="HTTP/1.1">[HTTP/1.1]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-5.2">섹션 5.2</a> 참조). 이 동작은 HTTP/1.1(<a href="#RFC9112"><cite title="HTTP/1.1">[HTTP/1.1]</cite></a>)에만 해당하며
+                                                    다른 버전의 HTTP에는 적용되지 않습니다.</dd>
                                                 <dt>13.</dt>
                                                 <dd>결과 필드 값의 바이트를 Byte Sequence로 인코딩합니다. 대부분의 필드는
                                                     ASCII 문자만을 허용하지만 일부 구현에서는 다른 옥텟이 포함될 수 있습니다.
@@ -1975,7 +1975,7 @@ Expires: Wed, 9 Nov 2022 07:28:00 GMT
                         </div>
                         <div id="rfc.section.2.2.p.2">
                             <p>유도된 구성요소 이름은 <span class="tt">@</span> 문자로 시작해야 합니다(<em class="bcp14">MUST</em>). 이는 유도된 구성요소 이름을 <span class="tt">@</span> 문자를 포함할 수 없는 HTTP
-                                필드 이름과 구별하기 위함입니다(RFC 9110 섹션 5.1 참조). HTTP 메시지 서명 처리기는
+                                필드 이름과 구별하기 위함입니다(<a href="#RFC9110"><cite title="HTTP Semantics">RFC 9110</cite></a> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-5.1">섹션 5.1</a> 참조). HTTP 메시지 서명 처리기는
                                 유도된 구성요소 이름을 필드 이름과 별도로 처리해야 합니다(<em class="bcp14">MUST</em>)(자세한
                                 내용은 <a href="#security-lazy-header-parser"
                                     title="Processing Invalid HTTP Field Names as Derived Component Names">섹션 7.5.1</a>
@@ -2050,17 +2050,17 @@ Expires: Wed, 9 Nov 2022 07:28:00 GMT
                             <dl>
                                 <dt>request:</dt>
                                 <dd style="margin-left: 1.5em">
-                                    <div>RFC 9110 섹션 3.4에 설명된 대로 HTTP 요청 메시지에서 유도된 값 및 그 결과.
+                                    <div><a href="#RFC9110"><cite title="HTTP Semantics">[HTTP]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.4">섹션 3.4</a>에 설명된 HTTP 요청 메시지에서 값을 유도하고 그 요청 메시지에 결과를 적용합니다.
                                         서명의 대상 메시지가 응답인 경우, 요청을 대상으로 하는 유도된 구성요소는
-                                        <span class="tt">req</span> 매개변수를 사용하여 포함될 수 있습니다(섹션 2.4 참조).
+                                        <span class="tt">req</span> 매개변수를 사용하여 포함될 수 있습니다(<a href="#content-request-response" title="Signing Request Components in a Response Message">섹션 2.4</a> 참조).
                                     </div>
                                 </dd>
                                 <dt>response:</dt>
                                 <dd style="margin-left: 1.5em">
-                                    <div>HTTP 응답 메시지에서 유도된 값 및 그 결과(RFC 9110 섹션 3.4 참조).</div>
+                                    <div><a href="#RFC9110"><cite title="HTTP Semantics">[HTTP]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.4">섹션 3.4</a>에 설명된 HTTP 응답 메시지에서 값을 유도하고 그 응답 메시지에 결과를 적용합니다.</div>
                                 </dd>
                                 <dt>request, response:</dt>
-                                <dd style="margin-left: 1.5em">요청 메시지 또는 응답 메시지 중 어느 것으로부터 유도된 값.</dd>
+                                <dd style="margin-left: 1.5em">요청 메시지나 응답 메시지에서 값을 유도하고 해당 메시지에 결과를 적용합니다.</dd>
                             </dl>
                         </div>
                         <div id="rfc.section.2.2.p.8">
@@ -2076,10 +2076,10 @@ Expires: Wed, 9 Nov 2022 07:28:00 GMT
                                     href="#content-request-method">메서드</a></h4>
                             <div id="rfc.section.2.2.1.p.1">
                                 <p><span class="tt">@method</span> 유도된 구성요소는 요청 메시지의 HTTP 메서드를
-                                    가리킵니다. 구성요소 값은 메서드 값을 문자열로 취하여 정규화합니다. 메서드 이름은 RFC
-                                    9110 섹션 9.1에 따라 대/소문자 구분이 있으므로 입력 메서드 값의 대소문자에 대해 변환을
-                                    수행하지 않음을 주의하세요. 관례적으로 표준화된 메서드 이름은 대문자이지만(예:
-                                    POST), 입력값의 대소문자 변형은 적용되지 않습니다.</p>
+                                    가리킵니다. 구성요소 값은 메서드 값을 문자열로 취하여 정규화합니다. 메서드 이름은 <a href="#RFC9110"><cite title="HTTP Semantics">[HTTP]</cite></a>의
+                                    <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.1">섹션 9.1</a>에 따라 대소문자를 구분합니다. 표준화된 메서드 이름은 관례상
+                                    ASCII 대문자(<a href="#RFC0020"><cite title="ASCII format for network interchange">[ASCII]</cite></a>)로 표기하지만, 입력된 메서드 값의 대소문자를
+                                    변환하지 않습니다.</p>
                             </div>
                             <div id="rfc.section.2.2.1.p.2" class="avoidbreakafter">
                                 <p>예를 들어, 다음 요청 메시지:</p>
@@ -2113,7 +2113,7 @@ POST
                             <div id="rfc.section.2.2.2.p.1">
                                 <p><span class="tt">@target-uri</span> 유도된 구성요소는 요청 메시지의 대상 URI를 가리킵니다.
                                     구성요소 값은 authority를 포함하여 사용 가능한 모든 URI 구성요소로 조립된 요청의 대상 URI입니다
-                                    (RFC 9110 섹션 7.1 참조).</p>
+                                    (<a href="#RFC9110"><cite title="HTTP Semantics">RFC 9110</cite></a> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-7.1">섹션 7.1</a> 참조).</p>
                             </div>
                             <div id="rfc.section.2.2.2.p.2" class="avoidbreakafter">
                                 <p>예를 들어, HTTPS를 통해 전송된 다음 메시지:</p>
@@ -2146,10 +2146,10 @@ https://www.example.com/path?param=value
                                     href="#content-request-authority">권한(authority)</a></h4>
                             <div id="rfc.section.2.2.3.p.1">
                                 <p><span class="tt">@authority</span> 유도된 구성요소는 HTTP 요청 대상 URI의 authority
-                                    구성요소를 가리키며(RFC 9110 섹션 7.2 참조), HTTP/1.1에서는 일반적으로 Host
+                                    구성요소를 가리키며(<a href="#RFC9110"><cite title="HTTP Semantics">[HTTP]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-7.2">섹션 7.2</a> 참조), HTTP/1.1에서는 일반적으로 Host
                                     헤더 필드로 전달되고 HTTP/2 및 HTTP/3에서는 :authority 의사-헤더로 전달됩니다.
-                                    값은 요청 대상의 호스트와 선택적으로 포트를 포함하는 완전한 정규화된 authority 문자열입니다.
-                                    구성요소 값은 RFC 9110 섹션 4.2.3의 규칙에 따라 정규화되어야 합니다(<em class="bcp14">MUST</em>). 즉, 호스트 이름은
+                                    값은 요청 대상의 호스트와 선택 사항인 포트로 구성된 완전한 authority 구성요소를 문자열로 표현한 것입니다.
+                                    구성요소 값은 <a href="#RFC9110"><cite title="HTTP Semantics">[HTTP]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.3">섹션 4.2.3</a>의 규칙에 따라 정규화되어야 합니다(<em class="bcp14">MUST</em>). 즉, 호스트 이름은
                                     소문자로 정규화되고 기본 포트는
                                     생략됩니다.</p>
                             </div>
@@ -2190,7 +2190,7 @@ www.example.com
                                     href="#content-request-scheme">스킴</a></h4>
                             <div id="rfc.section.2.2.4.p.1">
                                 <p><span class="tt">@scheme</span> 유도된 구성요소는 HTTP 요청 대상 URL의 스킴을 가리킵니다.
-                                    구성요소 값은 RFC 9110 섹션 4.2에 정의된 대로 소문자 문자열로서 스킴입니다. 스킴은
+                                    구성요소 값은 <a href="#RFC9110"><cite title="HTTP Semantics">RFC 9110</cite></a> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2">섹션 4.2</a>에 정의된 대로 소문자 문자열로서 스킴입니다. 스킴은
                                     대/소문자 구분이 없지만 서명 베이스에 포함할 때는 소문자로 정규화되어야 합니다(<em class="bcp14">MUST</em>).</p>
                             </div>
                             <div id="rfc.section.2.2.4.p.2" class="avoidbreakafter">
@@ -2224,7 +2224,7 @@ http
                                     href="#content-request-target">요청 대상</a></h4>
                             <div id="rfc.section.2.2.5.p.1">
                                 <p><span class="tt">@request-target</span> 유도된 구성요소는 HTTP 요청 메시지의 전체 요청
-                                    대상을 가리키며(RFC 9110 섹션 7.1 참조), 구성요소 값은 요청 유형에 따라 다양한 형태를
+                                    대상을 가리키며(<a href="#RFC9110"><cite title="HTTP Semantics">RFC 9110</cite></a> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-7.1">섹션 7.1</a> 참조), 구성요소 값은 요청 유형에 따라 다양한 형태를
                                     취할 수 있습니다.</p>
                             </div>
                             <div id="rfc.section.2.2.5.p.2">
@@ -2340,10 +2340,10 @@ Host: www.example.com
                                     href="#content-request-path">경로</a></h4>
                             <div id="rfc.section.2.2.6.p.1">
                                 <p><span class="tt">@path</span> 유도된 구성요소는 HTTP 요청 메시지의 대상 경로를 가리킵니다.
-                                    구성요소 값은 대상 URI의 절대 경로로, 쿼리 구성요소나 끝의 물음표(<span class="tt">?</span>)
-                                    문자를 포함하지 않습니다. 값은 RFC 9110 섹션 4.2.3의 규칙에 따라 정규화되어야 합니다(<em class="bcp14">MUST</em>).
+                                    구성요소 값은 <a href="#RFC3986"><cite title="Uniform Resource Identifier (URI): Generic Syntax">[URI]</cite></a>에 정의된 요청 대상의 절대 경로로, 쿼리 구성요소나 끝의 물음표(<span class="tt">?</span>)
+                                    문자를 포함하지 않습니다. 값은 <a href="#RFC9110"><cite title="HTTP Semantics">[HTTP]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.3">섹션 4.2.3</a>에 제시된 규칙에 따라 정규화됩니다.
                                     즉, 빈 경로 문자열은 단일 슬래시(<span class="tt">/</span>)로 정규화됩니다. 경로 구성요소는 퍼센트 인코딩된 옥텟을 디코드하기
-                                    전의 값으로 표현되며, URI의 단순 문자열 비교 규칙(RFC 3986 섹션 6.2.1)을 따릅니다.</p>
+                                    전의 값으로 표현되며, URI의 단순 문자열 비교 규칙(<a href="#RFC3986"><cite title="Uniform Resource Identifier (URI): Generic Syntax">[URI]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc3986.html#section-6.2.1">섹션 6.2.1</a>)을 따릅니다.</p>
                             </div>
                             <div id="rfc.section.2.2.6.p.2" class="avoidbreakafter">
                                 <p>예를 들어, 다음 요청 메시지:</p>
@@ -2455,12 +2455,12 @@ Host: www.example.com
                                     href="#content-request-query-param">쿼리 매개변수</a></h4>
                             <div id="rfc.section.2.2.8.p.1">
                                 <p>요청 대상 URI의 쿼리 부분이 HTML 폼 매개변수 형식(<a href="#HTMLURL"><cite
-                                            title="URL (Living Standard)">[HTMLURL]</cite></a>의 규정)으로 사용되는 경우,
+                                            title="URL (Living Standard)">[HTMLURL]</cite></a>의 섹션 5)으로 사용되는 경우,
                                     <span class="tt">@query-param</span> 유도된 구성요소는 이러한 개별 쿼리 매개변수를
                                     지정할 수 있게 합니다. 쿼리 매개변수는 <a href="#HTMLURL"><cite
-                                            title="URL (Living Standard)">[HTMLURL]</cite></a>의 관련 섹션에 따라 파싱되어
+                                            title="URL (Living Standard)">[HTMLURL]</cite></a>의 섹션 5.1에 따라 파싱되어
                                     (<span class="tt">nameString</span>, <span class="tt">valueString</span>) 튜플의 리스트를
-                                    생성해야 합니다(<em class="bcp14">MUST</em>). 각 구성요소 식별자의 필수 <span class="tt">name</span>
+                                    생성해야 합니다(<em class="bcp14">MUST</em>). 각 구성요소 식별자의 필수(<em class="bcp14">REQUIRED</em>) <span class="tt">name</span>
                                     매개변수는 단일 쿼리 매개변수의 인코딩된 <span class="tt">nameString</span>을 문자열 값으로 포함합니다. 단일 이름의 쿼리
                                     매개변수의
                                     구성요소 값은 그 단일 쿼리 매개변수의 인코딩된 <span class="tt">valueString</span>입니다.
@@ -2476,11 +2476,11 @@ Host: www.example.com
                             <div id="rfc.section.2.2.8.p.3">
                                 <ol type="1">
                                     <li>지정된 쿼리 매개변수의 <span class="tt">nameString</span> 또는 <span
-                                            class="tt">valueString</span>을 파싱합니다(RFC 관련 섹션 참조); 이는 퍼센트
+                                            class="tt">valueString</span>을 <a href="#HTMLURL"><cite title="URL (Living Standard)">[HTMLURL]</cite></a>의 섹션 5.1에 따라 파싱합니다. 이는 퍼센트
                                         인코딩된 옥텟이 디코드된 이후의 값입니다.</li>
                                     <li><span class="tt">nameString</span> 또는 <span class="tt">valueString</span>을
                                         <a href="#HTMLURL"><cite title="URL (Living Standard)">[HTMLURL]</cite></a>의
-                                        "percent-encode after encoding" 프로세스에 따라 인코딩하여 ASCII 문자열을
+                                        섹션 5.2에 정의된 "percent-encode after encoding" 프로세스에 따라 인코딩하여 ASCII 문자열(<a href="#RFC0020"><cite title="ASCII format for network interchange">[ASCII]</cite></a>)을
                                         생성합니다.
                                     </li>
                                     <li>그 ASCII 문자열을 출력합니다.</li>
@@ -2533,12 +2533,12 @@ Host: www.example.com
                             </div>
                             <div id="rfc.section.2.2.8.p.14">
                                 <p>이 유도된 구성요소에는 몇 가지 제한이 있습니다. 구체적으로, <a href="#HTMLURL"><cite
-                                            title="URL (Living Standard)">[HTMLURL]</cite></a>의 알고리즘은 퍼센트-인코딩된
+                                            title="URL (Living Standard)">[HTMLURL]</cite></a>의 섹션 5에 제시된 알고리즘은 퍼센트-인코딩된
                                     UTF-8을 사용하는 쿼리 매개변수만 지원하며, 다른 인코딩은 지원하지 않습니다.
                                     또한 동일한 이름의 매개변수가 여러 번 발생하는 경우가 실제로 신뢰할 수 있게 지원되지
-                                    않습니다. 요청에서 매개변수 이름이 여러 번 발생하면 해당 명명된 쿼리 매개변수는 포함해서
-                                    는 안 됩니다(<em class="bcp14">MUST NOT</em>). 애플리케이션에서 다중 매개변수가 일반적인
-                                    경우에는 전체 쿼리 문자열을 <span class="tt">@query</span> 구성요소로 서명하는 것이
+                                    않습니다. 요청에서 매개변수 이름이 여러 번 나타나면 해당 이름의 쿼리 매개변수를
+                                    포함해서는 안 됩니다(<em class="bcp14">MUST NOT</em>). 애플리케이션에서 다중 매개변수가 일반적인
+                                    경우에는 전체 쿼리 문자열을 <span class="tt">@query</span> 구성요소(<a href="#content-request-query" title="Query">섹션 2.2.7</a>)로 서명하는 것이
                                     권장됩니다(<em class="bcp14">RECOMMENDED</em>).
                                 </p>
                             </div>
@@ -2588,7 +2588,7 @@ multiline value
                                     href="#content-status-code">상태 코드</a></h4>
                             <div id="rfc.section.2.2.9.p.1">
                                 <p><span class="tt">@status</span> 유도된 구성요소는 응답 메시지의 3자리 숫자 HTTP 상태
-                                    코드를 가리킵니다(RFC 9110 섹션 15 참조). 구성요소 값은 서술 텍스트 없이 HTTP 상태
+                                    코드를 가리킵니다(<a href="#RFC9110"><cite title="HTTP Semantics">RFC 9110</cite></a> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15">섹션 15</a> 참조). 구성요소 값은 서술 텍스트 없이 HTTP 상태
                                     코드의 직렬화된 3자리 정수입니다.</p>
                             </div>
                             <div id="rfc.section.2.2.9.p.2" class="avoidbreakafter">
@@ -2671,7 +2671,7 @@ Date: Fri, 26 Mar 2010 00:05:00 GMT
                                 않습니다.</p>
                         </div>
                         <div id="rfc.section.2.3.p.6" class="avoidbreakafter">
-                            <p>서명 매개변수 구성요소 값은 다음과 같이 RFC 8941의 규칙을 사용하여 매개변수화된 Inner List로
+                            <p>서명 매개변수 구성요소 값은 다음과 같이 <a href="#RFC8941"><cite title="Structured Field Values for HTTP">RFC 8941</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8941.html#section-4">섹션 4</a>에 명시된 규칙을 사용하여 매개변수화된 Inner List로
                                 직렬화됩니다:</p>
                         </div>
                         <div id="rfc.section.2.3.p.7">
@@ -2681,21 +2681,21 @@ Date: Fri, 26 Mar 2010 00:05:00 GMT
                                     는 제외). 이 순서는 한 번 정해지면 변경할 수 없습니다. 이 순서는 서명 베이스를 생성할 때
                                     사용된 순서(<a href="#create-sig-input" title="Creating the Signature Base">섹션
                                         2.5</a>)와 동일해야 합니다(<em class="bcp14">MUST</em>).</li>
-                                <li>covered components의 구성요소 식별자들을 각자의 매개변수를 포함하여 RFC 8941의
-                                    Inner List of String 값 규칙에 따라 직렬화한 후 출력에 추가합니다. 구성요소 식별자들은
+                                <li>서명 대상 구성요소의 식별자를 모든 매개변수와 함께 <a href="#RFC8941"><cite title="Structured Field Values for HTTP">RFC 8941</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8941.html#section-4.1.1.1">섹션 4.1.1.1</a>에 따라
+                                    String 값으로 이루어진 순서 있는 Inner List로 직렬화한 후 출력에 추가합니다. 구성요소 식별자들은
                                     자체 매개변수를 가질 수 있으며, 이 매개변수들은 순서화된 집합입니다. 구성요소의 매개변수에
                                     대해 순서를 선택하면 해당 순서는 변경할 수 없습니다.</li>
                                 <li>서명 매개변수들에 대한 순서를 정합니다. 이 순서 또한 선택되면 변경할 수 없습니다.</li>
-                                <li>사용 가능한 매개변수들을 RFC 8941의 규칙에 따라 Inner List에 순서대로 추가합니다(이 메시지
+                                <li>사용 가능한 매개변수들을 <a href="#RFC8941"><cite title="Structured Field Values for HTTP">RFC 8941</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8941.html#section-4.1.1.2">섹션 4.1.1.2</a>에 명시된 규칙에 따라 Inner List에 순서대로 추가합니다(이 메시지
                                     서명에 사용되지 않거나 이용할 수 없는 매개변수는 건너뜁니다).</li>
                                 <li>출력은 서명 매개변수 구성요소 값을 포함합니다.</li>
                             </ol>
                         </div>
                         <div id="rfc.section.2.3.p.8">
-                            <p>참고로, covered component 값에는 List 직렬화 대신 Inner List 직렬화가 사용되며(이는
+                            <p>covered component 값에는 <a href="#RFC8941"><cite title="Structured Field Values for HTTP">[STRUCTURED-FIELDS]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8941.html#section-4.1.1">섹션 4.1.1</a>에 정의된 List 직렬화 대신 <a href="#RFC8941"><cite title="Structured Field Values for HTTP">[STRUCTURED-FIELDS]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8941.html#section-4.1.1.1">섹션 4.1.1.1</a>에 정의된 Inner List 직렬화를 사용합니다. 이는
                                 <a href="#signature-input-header" title="The Signature-Input HTTP Field">섹션 4.1</a>에서
-                                Signature-Input 필드에 이 값을 포함하는 것과의 병렬성을 용이하게 하기 위함입니다), 이는
-                                RFC 8941의 관련 섹션에 설명된 대로입니다.
+                                설명하듯이 이 값을 Signature-Input 필드에 포함할 때의 표현과
+                                대응시키기 쉽게 하기 위해서입니다.
                             </p>
                         </div>
                         <div id="rfc.section.2.3.p.9" class="avoidbreakafter">
@@ -2790,7 +2790,7 @@ Content-Digest: sha-512=:0Y6iCBzGg5rZtoXS95Ijz03mslf6KAMCloESHObfwn\
                                 유도된 몇몇 구성요소도 포함합니다. 이 예에서는 서버가 요청의 메서드, authority, 경로 및
                                 Content-Digest를 응답 서명의 covered components에 포함합니다. 요청과 응답 모두의
                                 Content-Digest가 응답 서명에 포함됩니다. 이 응용에서는 쿼리가 응답에 관련이 없는 것으로
-                                간주되어 포함되지 않았습니다. 다른 애플리케이션은 섹션 1.4에 논의된 바와 같이 애플리케이션
+                                간주되어 포함되지 않았습니다. 다른 애플리케이션은 <a href="#application" title="Application of HTTP Message Signatures">섹션 1.4</a>에 논의된 바와 같이 애플리케이션
                                 필요에 따라 다른 결정을 내릴 것입니다.</p>
                         </div>
                         <div id="rfc.section.2.4.p.11" class="avoidbreakafter">
@@ -2930,7 +2930,7 @@ Signature: reqres=:C73J41GVKc+TYXbSobvZf0CmNcptRiWN+NY1Or0A36ISg6ym\
                         <div id="rfc.section.2.4.p.23">
                             <p>여기서도 사용된 ECDSA 서명 알고리즘은 비결정적이므로, 알고리즘을 실행할 때마다 다른 서명
                                 값이 생성됩니다. 제공된 서명 값은 주어진 키로 검증될 수 있으나 새로 생성된 서명 값이
-                                예시와 일치할 것으로 기대되지는 않습니다(섹션 7.3.5 참조).</p>
+                                예시와 일치할 것으로 기대되지는 않습니다(<a href="#security-nondeterministic" title="Non-deterministic Signature Primitives">섹션 7.3.5</a> 참조).</p>
                         </div>
                         <div id="rfc.section.2.4.p.24">
                             <p>서명된 요청에 응답하여 응답에 서명하는 애플리케이션은 충돌 공격 클래스에 대한 충분한 커버리지와
@@ -2941,7 +2941,7 @@ Signature: reqres=:C73J41GVKc+TYXbSobvZf0CmNcptRiWN+NY1Or0A36ISg6ym\
                         <div id="rfc.section.2.4.p.25">
                             <p>요청 메시지의 Signature 및 Signature-Input 필드를 응답의 서명 구성요소로 포함하는 것이 문법적으로는 가능하지만,
                                 이는 권장되지 않습니다(<em class="bcp14">NOT RECOMMENDED</em>). 이는 서명들의 서명이 기대하는 것처럼 포함된 구성요소에 대한
-                                전이적((transitive)) 커버리지를 제공하지 않으며 여러 공격에 취약하기 때문입니다(자세한 내용은 섹션 7.3.7
+                                전이적((transitive)) 커버리지를 제공하지 않으며 여러 공격에 취약하기 때문입니다(자세한 내용은 <a href="#security-sign-signature" title="Signing Signature Values">섹션 7.3.7</a>
                                 참조). 서명 처리가 성공적으로 이루어졌음을 신호할 필요가 있는 애플리케이션은 그러한 신호를 안전하게 전송하기
                                 위한 대체 메커니즘을 신중히 규정해야 합니다.</p>
                         </div>
@@ -3414,8 +3414,8 @@ HTTP_SIGN (M, Ks)  -&gt;  S
 </pre>
                         </div>
                         <div id="rfc.section.3.3.p.4" class="avoidbreakafter">
-                            <p>각 검증 방법에 대해, <span class="tt">HTTP_VERIFY</span>는 재생성된 서명 베이스(<span class="tt">M</span>)와
-                                검증 키 자료(<span class="tt">Kv</span>), 그리고 검증할 제시된 서명 바이트 배열(<span class="tt">S</span>)을
+                            <p>각 검증 방법에 대해, <span class="tt">HTTP_VERIFY</span>는 <a href="#create-sig-input" title="Creating the Signature Base">섹션 2.5</a>에 정의된 서명 베이스를 재생성한 바이트 배열(<span class="tt">M</span>)와
+                                검증 키 자료(<span class="tt">Kv</span>), 그리고 검증을 위해 제시된 서명의 바이트 배열(<span class="tt">S</span>)을
                                 입력으로 받아 검증 결과(<span class="tt">V</span>)를 불리언으로 출력합니다:</p>
                         </div>
                         <div id="rfc.section.3.3.p.5">
@@ -3436,24 +3436,24 @@ HTTP_VERIFY (M, Kv, S) -&gt; V
                             <h4 id="rfc.section.3.3.1"><a href="#rfc.section.3.3.1">3.3.1.</a>&nbsp;<a
                                     href="#method-rsa-pss-sha512">SHA-512를 사용하는 RSASSA-PSS</a></h4>
                             <div id="rfc.section.3.3.1.p.1">
-                                <p>이 알고리즘으로 서명하려면, 서명자는 서명자의 개인 키(<span class="tt">K</span>)와 서명 베이스(<span
+                                <p>이 알고리즘으로 서명하려면, 서명자는 서명자의 개인 키(<span class="tt">K</span>)와 <a href="#create-sig-input" title="Creating the Signature Base">섹션 2.5</a>에 정의된 서명 베이스(<span
                                         class="tt">M</span>)에 대해 <a href="#RFC8017"><cite
                                             title="PKCS #1: RSA Cryptography Specifications Version 2.2">[RFC8017]</cite></a>에
-                                    정의된 <span class="tt">RSASSA-PSS-SIGN (K, M)</span> 함수를 적용합니다. 마스크 생성 함수는 RFC 8017에
+                                    정의된 <span class="tt">RSASSA-PSS-SIGN (K, M)</span> 함수를 적용합니다. 마스크 생성 함수는 <a href="#RFC8017"><cite title="PKCS #1: RSA Cryptography Specifications Version 2.2">[RFC8017]</cite></a>에
                                     지정된 <span class="tt">MGF1</span>이며 해시 함수는 SHA-512입니다(<a href="#RFC6234"><cite
                                             title="US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)">[RFC6234]</cite></a>).
-                                    소금 길이(<span class="tt">sLen</span>)는 64바이트입니다. 해시 함수(SHA-512)는 서명 베이스에 적용되어 디지스트
-                                    콘텐츠를 만들고, 여기에 디지털 서명이 적용됩니다. 결과 서명 바이트 배열(<span class="tt">S</span>)이 <a
+                                    솔트 길이(<span class="tt">sLen</span>)는 64바이트입니다. 해시 함수 SHA-512(<a href="#RFC6234"><cite title="US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)">[RFC6234]</cite></a>)를 서명 베이스에 적용하여 다이제스트를 생성하고,
+                                    이 다이제스트에 디지털 서명을 적용합니다. 결과 서명 바이트 배열(<span class="tt">S</span>)이 <a
                                         href="#sign" title="Creating a Signature">섹션 3.1</a>에서 사용되는 HTTP 메시지 서명 출력입니다.
                                 </p>
                             </div>
                             <div id="rfc.section.3.3.1.p.2">
-                                <p>이 알고리즘으로 검증하려면, 검증자는 공개 키 부분(<span class="tt">n, e</span>)과 재생성된 서명 베이스(<span
+                                <p>이 알고리즘으로 검증하려면, 검증자는 검증 키 자료의 공개 키 부분(<span class="tt">n, e</span>)과 <a href="#verify" title="Verifying a Signature">섹션 3.2</a>에 설명된 대로 재생성한 서명 베이스(<span
                                         class="tt">M</span>)에 대해 <a href="#RFC8017"><cite
                                             title="PKCS #1: RSA Cryptography Specifications Version 2.2">[RFC8017]</cite></a>에
-                                    정의된 <span class="tt">RSASSA-PSS-VERIFY ((n, e), M, S)</span> 함수를 적용합니다. 마스크 생성 함수는
-                                    <span class="tt">MGF1</span>이고 해시 함수는 SHA-512이며 소금 길이(<span class="tt">sLen</span>)는
-                                    64바이트입니다. 검증자는 <a href="#verify" title="Verifying a Signature">섹션 3.2</a>에 설명된 대로
+                                    정의된 <span class="tt">RSASSA-PSS-VERIFY ((n, e), M, S)</span> 함수를 적용합니다. 마스크 생성 함수는 <a href="#RFC8017"><cite title="PKCS #1: RSA Cryptography Specifications Version 2.2">[RFC8017]</cite></a>에 규정된
+                                    <span class="tt">MGF1</span>이며, 해시 함수로 SHA-512(<a href="#RFC6234"><cite title="US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)">[RFC6234]</cite></a>)를 사용합니다. 솔트 길이(<span class="tt">sLen</span>)는
+                                    64바이트입니다. 해시 함수 SHA-512(<a href="#RFC6234"><cite title="US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)">[RFC6234]</cite></a>)를 서명 베이스에 적용하여 검증 함수의 대상이 되는 다이제스트를 생성합니다. 검증자는 <a href="#verify" title="Verifying a Signature">섹션 3.2</a>에 설명된 대로
                                     검증할 HTTP 메시지 서명(<span class="tt">S</span>)을 추출합니다. 검증 함수의 결과는 제시된 서명이 유효한지 여부를
                                     나타냅니다.
                                 </p>
@@ -3472,22 +3472,22 @@ HTTP_VERIFY (M, Kv, S) -&gt; V
                             <h4 id="rfc.section.3.3.2"><a href="#rfc.section.3.3.2">3.3.2.</a>&nbsp;<a
                                     href="#method-rsa-v1_5-sha256">SHA-256을 사용하는 RSASSA-PKCS1-v1_5</a></h4>
                             <div id="rfc.section.3.3.2.p.1">
-                                <p>이 알고리즘으로 서명하려면, 서명자는 개인 키(<span class="tt">K</span>)와 서명 베이스(<span
+                                <p>이 알고리즘으로 서명하려면, 서명자는 개인 키(<span class="tt">K</span>)와 <a href="#create-sig-input" title="Creating the Signature Base">섹션 2.5</a>에 정의된 서명 베이스(<span
                                         class="tt">M</span>)에 대해 <a href="#RFC8017"><cite
                                             title="PKCS #1: RSA Cryptography Specifications Version 2.2">[RFC8017]</cite></a>에
                                     정의된 <span class="tt">RSASSA-PKCS1-V1_5-SIGN (K, M)</span> 함수를 적용합니다. 해시 SHA-256(<a
                                         href="#RFC6234"><cite
                                             title="US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)">[RFC6234]</cite></a>)이
-                                    서명 베이스에 적용되어 디지스트 콘텐츠를 만들고, 여기에 디지털 서명이 적용됩니다. 결과 서명 바이트 배열(<span
+                                    서명 베이스에 적용되어 다이제스트를 생성하고, 이 다이제스트에 디지털 서명이 적용됩니다. 결과 서명 바이트 배열(<span
                                         class="tt">S</span>)이 <a href="#sign" title="Creating a Signature">섹션 3.1</a>에서
                                     사용되는 HTTP 메시지 서명 출력입니다.</p>
                             </div>
                             <div id="rfc.section.3.3.2.p.2">
-                                <p>이 알고리즘으로 검증하려면, 검증자는 공개 키 부분(<span class="tt">n, e</span>)과 재생성된 서명 베이스(<span
+                                <p>이 알고리즘으로 검증하려면, 검증자는 검증 키 자료의 공개 키 부분(<span class="tt">n, e</span>)과 <a href="#verify" title="Verifying a Signature">섹션 3.2</a>에 설명된 대로 재생성한 서명 베이스(<span
                                         class="tt">M</span>)에 대해 <a href="#RFC8017"><cite
                                             title="PKCS #1: RSA Cryptography Specifications Version 2.2">[RFC8017]</cite></a>에
                                     정의된 <span class="tt">RSASSA-PKCS1-V1_5-VERIFY ((n, e), M, S)</span> 함수를 적용합니다. 해시 함수
-                                    SHA-256이 서명 베이스에 적용되어 검증 함수가 적용될 디지스트 콘텐츠를 만듭니다. 검증자는 <a href="#verify"
+                                    SHA-256(<a href="#RFC6234"><cite title="US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)">[RFC6234]</cite></a>)을 서명 베이스에 적용하여 검증 함수의 대상이 되는 다이제스트를 생성합니다. 검증자는 <a href="#verify"
                                         title="Verifying a Signature">섹션 3.2</a>에 설명된 대로 검증할 HTTP 메시지 서명(<span
                                         class="tt">S</span>)을 추출합니다. 검증 함수의 결과는 제시된 서명이 유효한지 여부를 나타냅니다.</p>
                             </div>
@@ -3613,21 +3613,21 @@ HTTP_VERIFY (M, Kv, S) -&gt; V
                                     href="#method-ed25519">곡선 edwards25519를 사용하는 EdDSA</a></h4>
                             <div id="rfc.section.3.3.6.p.1">
                                 <p>이 알고리즘으로 서명하려면, 서명자는 개인 서명 키와 서명 베이스를 사용하여 <span class="tt">Ed25519</span> 알고리즘을
-                                    적용합니다(<a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.6">RFC8032 섹션
-                                        5.1.6</a>, <a href="#RFC8032"><cite
-                                            title="Edwards-Curve Digital Signature Algorithm (EdDSA)">[RFC8032]</cite></a>,
-                                    <a href="#create-sig-input" title="Creating the Signature Base">섹션 2.5</a> 참조). 서명
+                                    적용합니다(<a href="#RFC8032"><cite title="Edwards-Curve Digital Signature Algorithm (EdDSA)">[RFC8032]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.6">섹션
+                                        5.1.6</a> 참조). 서명 베이스에 대해서는
+                                            이 문서의
+                                    <a href="#create-sig-input" title="Creating the Signature Base">섹션 2.5</a>를 참조하십시오. 서명
                                     베이스는 사전 해시 없이 입력 메시지(<span class="tt">M</span>)로 취해집니다. 서명은 <span
-                                        class="tt">R</span>과 <span class="tt">S</span>의 64-옥텟 결합으로서 RFC8032에 지정된 방식대로
+                                        class="tt">R</span>과 <span class="tt">S</span>를 <a href="#RFC8032"><cite title="Edwards-Curve Digital Signature Algorithm (EdDSA)">[RFC8032]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.6">섹션 5.1.6</a>에 따라 연결하여 총 64옥텟으로
                                     생성되며, 이는 <a href="#sign" title="Creating a Signature">섹션 3.1</a>에서 사용되는 HTTP 메시지 서명
                                     출력의 바이트 배열로 취해집니다.
                                 </p>
                             </div>
                             <div id="rfc.section.3.3.6.p.2">
-                                <p>이 알고리즘으로 검증하려면, 검증자는 검증 키 자료의 공개 키 부분(<span class="tt">A</span>)과 재생성된 서명 베이스를 사용하여
-                                    <span class="tt">Ed25519</span> 알고리즘을 적용합니다(RFC8032 섹션 5.1.7 참조). 서명 베이스는 사전 해시 없이
-                                    입력 메시지(<span class="tt">M</span>)로 취해집니다. 검증할 서명은 RFC8032에 지정된 대로 <span
-                                        class="tt">R</span>과 <span class="tt">S</span>의 64-옥텟 결합으로 처리됩니다. 검증 함수의 결과가 제시된
+                                <p>이 알고리즘으로 검증하려면, 검증자는 검증 키 자료의 공개 키 부분(<span class="tt">A</span>)과 <a href="#verify" title="Verifying a Signature">섹션 3.2</a>에 설명된 대로 재생성한 서명 베이스를 사용하여
+                                    <span class="tt">Ed25519</span> 알고리즘을 적용합니다(<a href="#RFC8032"><cite title="Edwards-Curve Digital Signature Algorithm (EdDSA)">[RFC8032]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.7">섹션 5.1.7</a> 참조). 서명 베이스는 사전 해시 없이
+                                    입력 메시지(<span class="tt">M</span>)로 취해집니다. 검증할 서명은 <a href="#RFC8032"><cite title="Edwards-Curve Digital Signature Algorithm (EdDSA)">[RFC8032]</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.7">섹션 5.1.7</a>에 지정된 대로 <span
+                                        class="tt">R</span>과 <span class="tt">S</span>를 연결한 총 64옥텟으로 처리됩니다. 검증 함수의 결과가 제시된
                                     서명의 유효 여부를 나타냅니다.
                                 </p>
                             </div>
@@ -4308,9 +4308,9 @@ Accept-Signature: sig1=("@method" "@target-uri" "@authority" \
                                 <dl class="nohang">
                                     <dt>Name:</dt>
                                     <dd style="margin-left: 1.5em">
-                                        <div>HTTP 서명 메타데이터 매개변수의 식별자입니다. 이름은 RFC8941의 <span class="tt">key</span> ABNF
+                                        <div>HTTP 서명 메타데이터 매개변수의 식별자입니다. 이름은 <a href="#RFC8941"><cite title="Structured Field Values for HTTP">RFC 8941</cite></a>의 <a href="https://www.rfc-editor.org/rfc/rfc8941.html#section-3.1.2">섹션 3.1.2</a>에 정의된 <span class="tt">key</span> ABNF
                                             규칙을 따르는 ASCII 문자열이어야 하며(<em class="bcp14">MUST</em>),
-                                            길이는 가급적 20자를 초과하지 않는 것이 권장되지 않습니다(<em class="bcp14">SHOULD NOT</em>).
+                                            길이는 20자를 넘지 않는 것이 좋습니다(<em class="bcp14">SHOULD NOT</em>).
                                             식별자는 레지스트리 내에서 고유해야 합니다(<em class="bcp14">MUST</em>).</div>
                                     </dd>
                                     <dt>Description:</dt>
