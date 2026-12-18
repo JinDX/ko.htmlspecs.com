@@ -74,7 +74,7 @@ HTML 및 관련 API, CSS 표준 시리즈, HTTP 표준 시리즈 🌐📡
 - [RDF 1.2 Concepts and Abstract Data Model](https://ko.htmlspecs.com/rdf12-concepts/)（[Source](https://www.w3.org/TR/2026/CRD-rdf12-concepts-20261116/) ![Candidate Recommendation Draft](https://img.shields.io/badge/CRD-e2a669)）
 - [RDF 1.2 Primer](https://ko.htmlspecs.com/rdf12-primer/)（[Source](https://www.w3.org/TR/2026/DNOTE-rdf12-primer-20261204/) ![Note Draft](https://img.shields.io/badge/DNOTE-ffcc00)）
 - [RDF 1.2 Schema](https://ko.htmlspecs.com/rdf12-schema/)（[Source](https://www.w3.org/TR/2026/WD-rdf12-schema-20261123/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
-- [RDF 1.2 Turtle](https://ko.htmlspecs.com/rdf12-turtle/)（[Source](https://www.w3.org/TR/2026/WD-rdf12-turtle-20261111/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
+- [RDF 1.2 Turtle](https://ko.htmlspecs.com/rdf12-turtle/)（[Source](https://www.w3.org/TR/2026/WD-rdf12-turtle-20261218/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [RDF 1.2 N-Triples](https://ko.htmlspecs.com/rdf12-n-triples/)（[Source](https://www.w3.org/TR/2026/WD-rdf12-n-triples-20261216/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [RDF 1.2 TriG](https://ko.htmlspecs.com/rdf12-trig/)（[Source](https://www.w3.org/TR/2026/WD-rdf12-trig-20261126/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [RDF 1.2 N-Quads](https://ko.htmlspecs.com/rdf12-n-quads/)（[Source](https://www.w3.org/TR/2026/WD-rdf12-n-quads-20261218/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
