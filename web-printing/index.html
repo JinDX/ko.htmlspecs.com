@@ -7,8 +7,8 @@
     <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <link href="https://www.w3.org/StyleSheets/TR/2021/W3C-UD" rel="stylesheet">
     <!-- <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator"> -->
-    <link href="https://github.com/bylica-at-google/web-printing-api" rel="canonical">
-    <!-- <meta content="19320dd2b5d06cfeaeb310cf2f240a84043d79b8" name="revision"> -->
+    <link href="https://wicg.github.io/web-printing/" rel="canonical">
+    <!-- <meta content="5e2c7c0dce5dd83c368317d84758310d18d5c923" name="revision"> -->
     <meta content="dark light" name="color-scheme">
     <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet"
         type="text/css">
@@ -898,9 +898,9 @@ For darkmode:
             <dl>
                 <dt>이 버전:
                 <dd><a class="u-url"
-                        href="https://github.com/bylica-at-google/web-printing-api">https://github.com/bylica-at-google/web-printing-api</a>
+                        href="https://wicg.github.io/web-printing/">https://wicg.github.io/web-printing/</a>
                 <dt>이슈 추적:
-                <dd><a href="https://github.com/bylicaatgoogle/web-printing-api/issues/">GitHub</a>
+                <dd><a href="https://github.com/WICG/web-printing/issues/">GitHub</a>
                 <dt class="editor">편집자:
                 <dd class="editor h-card p-author vcard"><a class="fn p-name u-url url"
                         href="https://google.com">Dominik Bylica</a> (<span class="org p-org">Google</span>) <a
@@ -1099,7 +1099,7 @@ For darkmode:
   for (const printer of printers) {
     const attributes = printer.cachedAttributes();
     console.log(
-      <code class="highlight">${attributes.printerName} has the following (basic) attributes: ${attributes}</code>);
+      <code>${attributes.printerName}의 기본 속성:</code>, attributes);
   }
 } catch (err) {
   console.warn("Printing operation failed: " + err);
@@ -1115,12 +1115,11 @@ For darkmode:
             <pre class="highlight" data-language="javascript">try {
   const printers = await printing.getPrinters();
   const promises = printers.map(printer => printer.fetchAttributes());
-    Promise.all(promises).then((values) => {
-      for (const attributes of values) {
-        console.log(
-          <code class="highlight">${attributes.printerName} has the following (detailed) attributes: ${attributes}</code>);
-      }
-    });
+  const values = await Promise.all(promises);
+  for (const attributes of values) {
+    console.log(
+      <code>${attributes.printerName}의 세부 속성:</code>, attributes);
+  }
 } catch (err) {
   console.warn("Printing operation failed: " + err);
 }
@@ -1138,7 +1137,7 @@ For darkmode:
       printer => printer.cachedAttributes().printerName === 'Brother QL-820NWB');
   const attributes = await printer.fetchAttributes();
   console.log(
-    <code class="highlight">${attributes.printerName}'s new state is ${attributes.printerState}!</code>);
+    <code>${attributes.printerName}'s new state is ${attributes.printerState}!</code>);
 } catch (err) {
   console.warn("Printing operation failed: " + err);
 }
@@ -1158,7 +1157,6 @@ For darkmode:
   const printJob = await printer.submitPrintJob("Sample Print Job",
     new Blob(...), {
       copies: 2,
-      media: 'iso_a4_210x297mm',
       multipleDocumentHandling: 'separate-documents-collated-copies',
       printerResolution: {
         crossFeedDirectionResolution: 300,
@@ -1167,7 +1165,6 @@ For darkmode:
       },
       sides: 'one-sided',
       printQuality: 'high',
-      pageRanges: [{from: 1, to: 5}, {from: 7, to: 10}],
     });
 
   const printJobComplete = new Promise((resolve, reject) => {
@@ -1476,30 +1473,41 @@ interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-expor
                             id="ref-for-a-new-promise②">새
                             promise</a>로 둡니다.</p>
                 <li data-md>
+                    <p><var>printer</var>를 <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this"
+                            id="ref-for-this②">this</a>로 설정합니다.</p>
+                <li data-md>
+                    <p><var>global</var>을 <var>printer</var>의 <a data-link-type="dfn"
+                            href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"
+                            id="ref-for-concept-relevant-global②">관련 전역 객체</a>로 설정합니다.</p>
+                <li data-md>
                     <p>다음 단계를 <a data-link-type="dfn"
                             href="https://html.spec.whatwg.org/multipage/infrastructure.html#in-parallel"
                             id="ref-for-in-parallel③">병렬로</a> 실행합니다.</p>
                     <ol>
                         <li data-md>
-                            <p>프린터와 통신하는 동안 문제가 있는 경우, <var>promise</var>를 새 <code
-                                    class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#networkerror" id="ref-for-networkerror①">NetworkError</a></code>
-                                <code
-                                    class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException②">DOMException</a></code>으로
-                                <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#reject"
-                                    id="ref-for-reject①">reject</a>하고
-                                이 단계를 중단합니다.
-                            </p>
+                            <p>프린터와 통신하는 중 문제가 발생하면 다음을 수행합니다.</p>
+                            <ol>
+                                <li data-md>
+                                    <p>새 <code
+                                            class="idl"><a data-link-type="idl"
+                                                href="https://webidl.spec.whatwg.org/#networkerror"
+                                                id="ref-for-networkerror①">NetworkError</a></code> <code class="idl"><a
+                                                data-link-type="idl"
+                                                href="https://webidl.spec.whatwg.org/#idl-DOMException"
+                                                id="ref-for-idl-DOMException②">DOMException</a></code>으로 <var>promise</var>를 <a data-link-type="dfn"
+                                            href="https://webidl.spec.whatwg.org/#reject"
+                                            id="ref-for-reject①">거부</a>하기 위해 <a data-link-type="dfn"
+                                            href="#web-printing-task-source" id="ref-for-web-printing-task-source①">웹 인쇄 태스크 소스</a>를 사용하여 <var>global</var>에 <a data-link-type="dfn"
+                                            href="https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-global-task"
+                                            id="ref-for-queue-a-global-task①">전역 태스크를 큐에 추가</a>합니다.</p>
+                                <li data-md>
+                                    <p>이 단계들을 중단합니다.</p>
+                            </ol>
                         <li data-md>
                             <p><code
                                     class="idl"><a data-link-type="idl" href="#dom-webprinter-fetchattributes" id="ref-for-dom-webprinter-fetchattributes②">fetchAttributes()</a></code>의
                                 알고리즘을 사용하여 <a data-link-type="dfn" href="#webprinter-attributes"
                                     id="ref-for-webprinter-attributes③">attributes</a>를 업데이트합니다.</p>
-                        <li data-md>
-                            <p><var>printer</var>를 <code
-                                    class="idl"><a data-link-type="idl" href="#dom-webprinter-submitprintjob" id="ref-for-dom-webprinter-submitprintjob①">submitPrintJob()</a></code>가
-                                실행되는 <code
-                                    class="idl"><a data-link-type="idl" href="#webprinter" id="ref-for-webprinter⑤">WebPrinter</a></code>
-                                인스턴스로 둡니다.</p>
                         <li data-md>
                             <p><code
                                     class="idl"><a data-link-type="idl" href="#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-template_attributes" id="ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-template_attributes">template_attributes</a></code>의
@@ -1507,50 +1515,79 @@ interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-expor
                                 <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#list-iterate"
                                     id="ref-for-list-iterate③">반복</a>합니다.
                             </p>
+                            <ol>
+                                <li data-md>
+                                    <p>해당 <var>printer</var>의 <a data-link-type="dfn"
+                                            href="#webprinter-attributes"
+                                            id="ref-for-webprinter-attributes④">attributes</a>와 대조했을 때 <var>template_attribute</var>에 지원되는 값이 없으면(예: <code
+                                            class="idl"><a data-link-type="idl"
+                                                href="#dom-webprintjobtemplateattributes-mediasource"
+                                                id="ref-for-dom-webprintjobtemplateattributes-mediasource">mediaSource</a></code>를 <code class="idl"><a data-link-type="idl"
+                                                href="#dom-webprinterattributes-mediasourcesupported"
+                                                id="ref-for-dom-webprinterattributes-mediasourcesupported①">mediaSourceSupported</a></code>와 대조) 다음을 수행합니다.</p>
+                                    <ol>
+                                        <li data-md>
+                                            <p>새 <code
+                                                    class="idl"><a data-link-type="idl"
+                                                        href="https://webidl.spec.whatwg.org/#dataerror"
+                                                        id="ref-for-dataerror">DataError</a></code> <code class="idl"><a
+                                                        data-link-type="idl"
+                                                        href="https://webidl.spec.whatwg.org/#idl-DOMException"
+                                                        id="ref-for-idl-DOMException③">DOMException</a></code>으로 <var>promise</var>를 <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#reject"
+                                                    id="ref-for-reject②">거부</a>하기 위해 <a data-link-type="dfn"
+                                                    href="#web-printing-task-source"
+                                                    id="ref-for-web-printing-task-source②">웹 인쇄 태스크 소스</a>를 사용하여 <var>global</var>에 <a data-link-type="dfn"
+                                                    href="https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-global-task"
+                                                    id="ref-for-queue-a-global-task②">전역 태스크를 큐에 추가</a>합니다.</p>
+                                        <li data-md>
+                                            <p>이 단계들을 중단합니다.</p>
+                                    </ol>
+                            </ol>
                         <li data-md>
-                            <p><var>template_attribute</var>가 해당 <var>printer</var>의 <a data-link-type="dfn"
-                                    href="#webprinter-attributes" id="ref-for-webprinter-attributes④">attributes</a>에 대해
-                                확인한 지원 값(예:
-                                <code
-                                    class="idl"><a data-link-type="idl" href="#dom-webprintjobtemplateattributes-mediasource" id="ref-for-dom-webprintjobtemplateattributes-mediasource">mediaSource</a></code>를
-                                <code
-                                    class="idl"><a data-link-type="idl" href="#dom-webprinterattributes-mediasourcesupported" id="ref-for-dom-webprinterattributes-mediasourcesupported①">mediaSourceSupported</a></code>에
-                                대해 확인한 값)을 포함하지 않는 경우,
-                                <var>promise</var>를 새 <code
-                                    class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#dataerror" id="ref-for-dataerror">DataError</a></code>
-                                <code
-                                    class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException③">DOMException</a></code>으로
-                                <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#reject"
-                                    id="ref-for-reject②">reject</a>하고 이 단계를 중단합니다.
-                            </p>
-                        <li data-md>
-                            <p><var>pdf_data</var>가 PDF 문서 데이터를 보유하도록 합니다. <code
-                                    class="idl"><a data-link-type="idl" href="#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data" id="ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data">document_data</a></code>
-                                <code
-                                    class="idl"><a data-link-type="idl" href="https://w3c.github.io/FileAPI/#dfn-Blob" id="ref-for-dfn-Blob①">Blob</a></code>을
-                                PDF 문서로 변환하고 그 값을 <var>pdf_data</var>로 설정합니다. <code
-                                    class="idl"><a data-link-type="idl" href="#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data" id="ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data①">document_data</a></code>가
-                                잘못된 형식, 즉 유효한 PDF 문서가 아닌 경우, <var>promise</var>를 새 <code
-                                    class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#dataerror" id="ref-for-dataerror①">DataError</a></code>
-                                <code
-                                    class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException④">DOMException</a></code>으로
-                                <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#reject"
-                                    id="ref-for-reject③">reject</a>하고
-                                이 단계를 중단합니다.
-                            </p>
+                            <p><var>pdf_data</var>에 PDF 문서 데이터를 저장합니다. <code class="idl"><a
+                                        data-link-type="idl"
+                                        href="#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data"
+                                        id="ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data">document_data</a></code> <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/FileAPI/#dfn-Blob"
+                                        id="ref-for-dfn-Blob①">Blob</a></code>을 PDF 문서로 변환하여 <var>pdf_data</var>의 값으로 설정합니다. <code class="idl"><a data-link-type="idl"
+                                        href="#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data"
+                                        id="ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data①">document_data</a></code>의 형식이 잘못되어 유효한 PDF 문서가 아니면 다음을 수행합니다.</p>
+                            <ol>
+                                <li data-md>
+                                    <p>새 <code
+                                            class="idl"><a data-link-type="idl"
+                                                href="https://webidl.spec.whatwg.org/#dataerror"
+                                                id="ref-for-dataerror①">DataError</a></code> <code class="idl"><a
+                                                data-link-type="idl"
+                                                href="https://webidl.spec.whatwg.org/#idl-DOMException"
+                                                id="ref-for-idl-DOMException④">DOMException</a></code>으로 <var>promise</var>를 <a data-link-type="dfn"
+                                            href="https://webidl.spec.whatwg.org/#reject"
+                                            id="ref-for-reject③">거부</a>하기 위해 <a data-link-type="dfn"
+                                            href="#web-printing-task-source" id="ref-for-web-printing-task-source③">웹 인쇄 태스크 소스</a>를 사용하여 <var>global</var>에 <a data-link-type="dfn"
+                                            href="https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-global-task"
+                                            id="ref-for-queue-a-global-task③">전역 태스크를 큐에 추가</a>합니다.</p>
+                                <li data-md>
+                                    <p>이 단계들을 중단합니다.</p>
+                            </ol>
                         <li data-md>
                             <p><var>pdf_data</var>를 <code
                                     class="idl"><a data-link-type="idl" href="#dictdef-webprintjobtemplateattributes" id="ref-for-dictdef-webprintjobtemplateattributes①">WebPrintJobTemplateAttributes</a></code>와
                                 함께 보내고 프린터에 인쇄 작업으로 제출합니다.</p>
                         <li data-md>
-                            <p><var>print_job</var>를 <code
-                                    class="idl"><a data-link-type="idl" href="#webprintjob" id="ref-for-webprintjob①">WebPrintJob</a></code>
-                                인터페이스의 인스턴스로 둡니다. <var>print_job</var>을 방금 프린터에 제출한 인쇄 작업과
-                                연결합니다.</p>
-                    </ol>
-                <li data-md>
-                    <p><var>promise</var>를 <var>print_job</var>으로 <a data-link-type="dfn"
+                            <p>다음 단계를 실행하기 위해 <a data-link-type="dfn" href="#web-printing-task-source"
+                                    id="ref-for-web-printing-task-source④">웹 인쇄 태스크 소스</a>를 사용하여 <var>global</var>에 <a data-link-type="dfn"
+                                    href="https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-global-task"
+                                    id="ref-for-queue-a-global-task④">전역 태스크를 큐에 추가</a>합니다.</p>
+                            <ol>
+                                <li data-md>
+                                    <p><var>print_job</var>을 새 <code class="idl"><a data-link-type="idl"
+                                                href="#webprintjob" id="ref-for-webprintjob①">WebPrintJob</a></code> 객체로 설정합니다.</p>
+                                <li data-md>
+                                    <p><var>print_job</var>을 방금 프린터에 제출한 인쇄 작업과 연결합니다.</p>
+                                <li data-md>
+                                    <p><var>promise</var>를 <var>print_job</var>으로 <a data-link-type="dfn"
                             href="https://webidl.spec.whatwg.org/#resolve" id="ref-for-resolve②">resolve</a>합니다.</p>
+                            </ol>
+                    </ol>
                 <li data-md>
                     <p><var>promise</var>를 반환합니다.</p>
             </ol>
@@ -1602,7 +1639,7 @@ interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-expor
                 class="idl"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#abortsignal" id="ref-for-abortsignal①">AbortSignal</a></code>
             타입을 사용해 수행할 수 있으며, 이는
             <code
-                class="idl"><a data-link-type="idl" href="#dom-webprinter-submitprintjob" id="ref-for-dom-webprinter-submitprintjob②">submitPrintJob()</a></code>
+                class="idl"><a data-link-type="idl" href="#dom-webprinter-submitprintjob" id="ref-for-dom-webprinter-submitprintjob①">submitPrintJob()</a></code>
             메서드를 호출할 때 <code
                 class="idl"><a data-link-type="idl" href="#dictdef-webprintjobtemplateattributes" id="ref-for-dictdef-webprintjobtemplateattributes②">WebPrintJobTemplateAttributes</a></code>의
             일부로 전달됩니다.
@@ -1807,7 +1844,7 @@ enum <dfn class="dfn-paneled idl-code" data-dfn-type="enum" data-export id="enum
         <h4 class="heading settled" data-level="8.1.1" id="privacy-security-issues-fingerprinting"><span
                 class="secno">8.1.1. </span><span class="content">핑거프린팅</span><a class="self-link"
                 href="#privacy-security-issues-fingerprinting"></a></h4>
-        <p><code class="idl"><a data-link-type="idl" href="#webprinter" id="ref-for-webprinter⑥">WebPrinter</a></code>
+        <p><code class="idl"><a data-link-type="idl" href="#webprinter" id="ref-for-webprinter⑤">WebPrinter</a></code>
             객체는 핑거프린팅에 사용될 수 있는
             <code
                 class="idl"><a data-link-type="idl" href="#dom-webprinterattributes-printername" id="ref-for-dom-webprinterattributes-printername②">printerName</a></code>
@@ -1876,7 +1913,7 @@ enum <dfn class="dfn-paneled idl-code" data-dfn-type="enum" data-export id="enum
             <a data-link-type="dfn" href="https://w3c.github.io/permissions/#dfn-express-permission"
                 id="ref-for-dfn-express-permission">명시적 권한</a> 없이
             웹 애플리케이션이 <code
-                class="idl"><a data-link-type="idl" href="#webprinter" id="ref-for-webprinter⑦">WebPrinter</a></code>
+                class="idl"><a data-link-type="idl" href="#webprinter" id="ref-for-webprinter⑥">WebPrinter</a></code>
             객체에 접근할 수 있도록 허용해서는 안 됩니다.
         </p>
         <p><a data-link-type="dfn" href="#user-consent" id="ref-for-user-consent">사용자 동의</a>는
@@ -2691,8 +2728,8 @@ let dfnPanelData = {
 "3349d69f": {"dfnID":"3349d69f","dfnText":"associated Document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-window"}],"title":"4. WebPrintingManager"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
 "3610bd67": {"dfnID":"3610bd67","dfnText":"allowed to use","external":true,"refSections":[{"refs":[{"id":"ref-for-allowed-to-use"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-allowed-to-use①"}],"title":"8.2.1. Permissions Policy"}],"url":"https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use"},
 "3b90bdcd": {"dfnID":"3b90bdcd","dfnText":"resolve","external":true,"refSections":[{"refs":[{"id":"ref-for-resolve"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-resolve①"},{"id":"ref-for-resolve②"}],"title":"5. WebPrinter"}],"url":"https://webidl.spec.whatwg.org/#resolve"},
-"4013a022": {"dfnID":"4013a022","dfnText":"this","external":true,"refSections":[{"refs":[{"id":"ref-for-this"},{"id":"ref-for-this①"}],"title":"4. WebPrintingManager"}],"url":"https://webidl.spec.whatwg.org/#this"},
-"48438eb3": {"dfnID":"48438eb3","dfnText":"queue a global task","external":true,"refSections":[{"refs":[{"id":"ref-for-queue-a-global-task"}],"title":"4. WebPrintingManager"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-global-task"},
+"4013a022": {"dfnID":"4013a022","dfnText":"this","external":true,"refSections":[{"refs":[{"id":"ref-for-this"},{"id":"ref-for-this①"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-this②"}],"title":"5. WebPrinter"}],"url":"https://webidl.spec.whatwg.org/#this"},
+"48438eb3": {"dfnID":"48438eb3","dfnText":"queue a global task","external":true,"refSections":[{"refs":[{"id":"ref-for-queue-a-global-task"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-queue-a-global-task①"},{"id":"ref-for-queue-a-global-task②"},{"id":"ref-for-queue-a-global-task③"},{"id":"ref-for-queue-a-global-task④"}],"title":"5. WebPrinter"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-global-task"},
 "4b22be35": {"dfnID":"4b22be35","dfnText":"express permission","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-express-permission"}],"title":"8.2.2. User Consent"}],"url":"https://w3c.github.io/permissions/#dfn-express-permission"},
 "4f00e731": {"dfnID":"4f00e731","dfnText":"IsolatedContext","external":true,"refSections":[{"refs":[{"id":"ref-for-IsolatedContext"}],"title":"3. Extensions to the Window interface"},{"refs":[{"id":"ref-for-IsolatedContext①"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-IsolatedContext②"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-IsolatedContext③"}],"title":"6. WebPrintJob"}],"url":"https://wicg.github.io/isolated-web-apps/isolated-contexts.html#IsolatedContext"},
 "5d7209e9": {"dfnID":"5d7209e9","dfnText":"Window","external":true,"refSections":[{"refs":[{"id":"ref-for-window"},{"id":"ref-for-window①"},{"id":"ref-for-window②"},{"id":"ref-for-window③"}],"title":"3. Extensions to the Window interface"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
@@ -2734,7 +2771,7 @@ let dfnPanelData = {
 "dom-webprintcolormode-monochrome": {"dfnID":"dom-webprintcolormode-monochrome","dfnText":"\"monochrome\"","external":false,"refSections":[],"url":"#dom-webprintcolormode-monochrome"},
 "dom-webprinter-cachedattributes": {"dfnID":"dom-webprinter-cachedattributes","dfnText":"cachedAttributes","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-webprinter-cachedattributes"}],"title":"5. WebPrinter"}],"url":"#dom-webprinter-cachedattributes"},
 "dom-webprinter-fetchattributes": {"dfnID":"dom-webprinter-fetchattributes","dfnText":"fetchAttributes","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-webprinter-fetchattributes"},{"id":"ref-for-dom-webprinter-fetchattributes①"},{"id":"ref-for-dom-webprinter-fetchattributes②"}],"title":"5. WebPrinter"}],"url":"#dom-webprinter-fetchattributes"},
-"dom-webprinter-submitprintjob": {"dfnID":"dom-webprinter-submitprintjob","dfnText":"submitPrintJob","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-webprinter-submitprintjob"},{"id":"ref-for-dom-webprinter-submitprintjob①"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-dom-webprinter-submitprintjob②"}],"title":"6. WebPrintJob"}],"url":"#dom-webprinter-submitprintjob"},
+"dom-webprinter-submitprintjob": {"dfnID":"dom-webprinter-submitprintjob","dfnText":"submitPrintJob","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-webprinter-submitprintjob"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-dom-webprinter-submitprintjob①"}],"title":"6. WebPrintJob"}],"url":"#dom-webprinter-submitprintjob"},
 "dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data": {"dfnID":"dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data","dfnText":"document_data","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data"},{"id":"ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data①"}],"title":"5. WebPrinter"}],"url":"#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-document_data"},
 "dom-webprinter-submitprintjob-job_name-document_data-template_attributes-job_name": {"dfnID":"dom-webprinter-submitprintjob-job_name-document_data-template_attributes-job_name","dfnText":"job_name","external":false,"refSections":[],"url":"#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-job_name"},
 "dom-webprinter-submitprintjob-job_name-document_data-template_attributes-template_attributes": {"dfnID":"dom-webprinter-submitprintjob-job_name-document_data-template_attributes-template_attributes","dfnText":"template_attributes","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-webprinter-submitprintjob-job_name-document_data-template_attributes-template_attributes"}],"title":"5. WebPrinter"}],"url":"#dom-webprinter-submitprintjob-job_name-document_data-template_attributes-template_attributes"},
@@ -2852,7 +2889,7 @@ let dfnPanelData = {
 "dom-webprintquality-normal": {"dfnID":"dom-webprintquality-normal","dfnText":"\"normal\"","external":false,"refSections":[],"url":"#dom-webprintquality-normal"},
 "dom-window-printing": {"dfnID":"dom-window-printing","dfnText":"printing","external":false,"refSections":[],"url":"#dom-window-printing"},
 "e97a9688": {"dfnID":"e97a9688","dfnText":"unsigned long","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-unsigned-long"},{"id":"ref-for-idl-unsigned-long①"},{"id":"ref-for-idl-unsigned-long②"},{"id":"ref-for-idl-unsigned-long③"},{"id":"ref-for-idl-unsigned-long④"},{"id":"ref-for-idl-unsigned-long⑤"},{"id":"ref-for-idl-unsigned-long⑥"},{"id":"ref-for-idl-unsigned-long⑦"},{"id":"ref-for-idl-unsigned-long⑧"},{"id":"ref-for-idl-unsigned-long⑨"},{"id":"ref-for-idl-unsigned-long①⓪"}],"title":"7. Data model"}],"url":"https://webidl.spec.whatwg.org/#idl-unsigned-long"},
-"e99bd18e": {"dfnID":"e99bd18e","dfnText":"relevant global object","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-relevant-global"},{"id":"ref-for-concept-relevant-global①"}],"title":"4. WebPrintingManager"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
+"e99bd18e": {"dfnID":"e99bd18e","dfnText":"relevant global object","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-relevant-global"},{"id":"ref-for-concept-relevant-global①"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-concept-relevant-global②"}],"title":"5. WebPrinter"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
 "enumdef-webprintcolormode": {"dfnID":"enumdef-webprintcolormode","dfnText":"WebPrintColorMode","external":false,"refSections":[{"refs":[{"id":"ref-for-enumdef-webprintcolormode"},{"id":"ref-for-enumdef-webprintcolormode①"},{"id":"ref-for-enumdef-webprintcolormode②"}],"title":"7. Data model"}],"url":"#enumdef-webprintcolormode"},
 "enumdef-webprinterstate": {"dfnID":"enumdef-webprinterstate","dfnText":"WebPrinterState","external":false,"refSections":[{"refs":[{"id":"ref-for-enumdef-webprinterstate"}],"title":"7. Data model"}],"url":"#enumdef-webprinterstate"},
 "enumdef-webprinterstatereason": {"dfnID":"enumdef-webprinterstatereason","dfnText":"WebPrinterStateReason","external":false,"refSections":[{"refs":[{"id":"ref-for-enumdef-webprinterstatereason"}],"title":"7. Data model"}],"url":"#enumdef-webprinterstatereason"},
@@ -2869,8 +2906,8 @@ let dfnPanelData = {
 "typedefdef-webprintingmediasizedimension": {"dfnID":"typedefdef-webprintingmediasizedimension","dfnText":"WebPrintingMediaSizeDimension","external":false,"refSections":[{"refs":[{"id":"ref-for-typedefdef-webprintingmediasizedimension"},{"id":"ref-for-typedefdef-webprintingmediasizedimension①"}],"title":"7. Data model"}],"url":"#typedefdef-webprintingmediasizedimension"},
 "user-consent": {"dfnID":"user-consent","dfnText":"User Consent","external":false,"refSections":[{"refs":[{"id":"ref-for-user-consent"}],"title":"8.2.2. User Consent"}],"url":"#user-consent"},
 "web-printing": {"dfnID":"web-printing","dfnText":"web-printing","external":false,"refSections":[{"refs":[{"id":"ref-for-web-printing"}],"title":"4. WebPrintingManager"}],"url":"#web-printing"},
-"web-printing-task-source": {"dfnID":"web-printing-task-source","dfnText":"web printing task source","external":false,"refSections":[{"refs":[{"id":"ref-for-web-printing-task-source"}],"title":"4. WebPrintingManager"}],"url":"#web-printing-task-source"},
-"webprinter": {"dfnID":"webprinter","dfnText":"WebPrinter","external":false,"refSections":[{"refs":[{"id":"ref-for-webprinter"},{"id":"ref-for-webprinter①"},{"id":"ref-for-webprinter②"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-webprinter③"},{"id":"ref-for-webprinter④"},{"id":"ref-for-webprinter⑤"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-webprinter⑥"}],"title":"8.1.1. Fingerprinting"},{"refs":[{"id":"ref-for-webprinter⑦"}],"title":"8.2.2. User Consent"}],"url":"#webprinter"},
+"web-printing-task-source": {"dfnID":"web-printing-task-source","dfnText":"web printing task source","external":false,"refSections":[{"refs":[{"id":"ref-for-web-printing-task-source"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-web-printing-task-source①"},{"id":"ref-for-web-printing-task-source②"},{"id":"ref-for-web-printing-task-source③"},{"id":"ref-for-web-printing-task-source④"}],"title":"5. WebPrinter"}],"url":"#web-printing-task-source"},
+"webprinter": {"dfnID":"webprinter","dfnText":"WebPrinter","external":false,"refSections":[{"refs":[{"id":"ref-for-webprinter"},{"id":"ref-for-webprinter①"},{"id":"ref-for-webprinter②"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-webprinter③"},{"id":"ref-for-webprinter④"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-webprinter⑤"}],"title":"8.1.1. Fingerprinting"},{"refs":[{"id":"ref-for-webprinter⑥"}],"title":"8.2.2. User Consent"}],"url":"#webprinter"},
 "webprinter-attributes": {"dfnID":"webprinter-attributes","dfnText":"attributes","external":false,"refSections":[{"refs":[{"id":"ref-for-webprinter-attributes"}],"title":"4. WebPrintingManager"},{"refs":[{"id":"ref-for-webprinter-attributes①"},{"id":"ref-for-webprinter-attributes②"},{"id":"ref-for-webprinter-attributes③"},{"id":"ref-for-webprinter-attributes④"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-webprinter-attributes⑤"}],"title":"7. Data model"},{"refs":[{"id":"ref-for-webprinter-attributes⑥"}],"title":"8.1.1. Fingerprinting"}],"url":"#webprinter-attributes"},
 "webprintingmanager": {"dfnID":"webprintingmanager","dfnText":"WebPrintingManager","external":false,"refSections":[{"refs":[{"id":"ref-for-webprintingmanager"},{"id":"ref-for-webprintingmanager①"}],"title":"3. Extensions to the Window interface"},{"refs":[{"id":"ref-for-webprintingmanager②"}],"title":"4. WebPrintingManager"}],"url":"#webprintingmanager"},
 "webprintjob": {"dfnID":"webprintjob","dfnText":"WebPrintJob","external":false,"refSections":[{"refs":[{"id":"ref-for-webprintjob"},{"id":"ref-for-webprintjob①"}],"title":"5. WebPrinter"},{"refs":[{"id":"ref-for-webprintjob②"},{"id":"ref-for-webprintjob③"},{"id":"ref-for-webprintjob④"}],"title":"6. WebPrintJob"}],"url":"#webprintjob"},
