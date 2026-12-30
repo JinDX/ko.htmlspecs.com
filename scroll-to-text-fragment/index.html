@@ -2682,7 +2682,7 @@ console.log(document.url.hash); // '#foo:~:bar'
                                         href="https://drafts.csswg.org/cssom-view-1/#scroll-a-target-into-view"
                                         id="ref-for-scroll-a-target-into-view">scroll a target into view</a>,
                                     target = scrollTarget, behavior="auto", block=blockPosition, inline="nearest"</span>
-                                <p><span class="diff">구현체는 <a data-link-type="dfn" href="#text-directive" id="ref-for-text-directive⑥">text directive</a>에서 나온 target의 경우 스크롤을 생략할 수 있음.</span></p>
+                                <p><span class="diff">구현체는 <a data-link-type="dfn" href="#text-directive" id="ref-for-text-directive⑥">텍스트 지시문</a>에서 나온 target의 경우 스크롤을 생략할 수 있음.</span></p>
                                 <p></p>
                             <li data-md>
                                 <p>target에서 focusing steps 실행, 실패 시 문서 viewport fallback.</p>
@@ -2708,15 +2708,15 @@ console.log(document.url.hash); // '#foo:~:bar'
                 Document <var>document</var>에 대해 fragment로 스크롤을 시도할 때, 병렬로 다음 단계 실행:
                 <ol>
                     <li data-md>
-                        <p>구현 정의 시간만큼 대기 (성능 최적화를 위한 user experience 확보 목적).</p>
+                        <p>구현에서 정한 시간만큼 기다린다. (성능 문제가 있을 때 사용자 에이전트가 사용자 경험을 최적화할 수 있도록 하기 위해서이다.)</p>
                     <li data-md>
                         <p>document의 relevant global object로 navigation and traversal task source에 글로벌 task를 큐잉해서 다음 실행:
                         </p>
                         <ol>
                             <li data-md>
-                                <strike class="diff">document에 파서 없거나 파싱 중지, 혹은 스크롤 의도가 사라지도 abort.</strike>
+                                <strike class="diff">document에 파서가 없거나, 파서가 파싱을 중단했거나, 사용자가 더 이상 프래그먼트로 스크롤하기를 원하지 않는다고 사용자 에이전트가 판단할 근거가 있으면 이 단계들을 중단한다.</strike>
                             <li class="diff" value="1">
-                                사용자 에이전트가 더 이상 스크롤 의지가 없다고 판단하면:
+                                사용자가 더 이상 프래그먼트로 스크롤하기를 원하지 않는다고 사용자 에이전트가 판단할 근거가 있으면:
                                 <ol>
                                     <li data-md>
                                         <p><span class="diff"><a data-link-type="dfn"
@@ -3156,7 +3156,7 @@ console.log(document.url.hash); // '#foo:~:bar'
                             href="https://dom.spec.whatwg.org/#concept-document-content-type"
                             id="ref-for-concept-document-content-type">content type</a>이 <a data-link-type="dfn"
                             href="#text-directive-allowing-mime-type"
-                            id="ref-for-text-directive-allowing-mime-type">text directive allowing MIME type</a>이 아니면
+                            id="ref-for-text-directive-allowing-mime-type">텍스트 지시문 허용 MIME 타입</a>이 아니면
                         false 반환.</p>
                 <li data-md>
                     <p><var>user involvement</var>가 "<code>browser UI</code>"면 true 반환.</p>
@@ -3250,15 +3250,15 @@ console.log(document.url.hash); // '#foo:~:bar'
                         title="HTML Standard">[HTML]</a>:</strong></p>
             <div class="monkeypatch">
                 Document <var>document</var>, <span class="diff">불리언 <var>allow text directive scroll</var></span>으로
-                fragment로 스크롤 시 병렬로 다음 단계:
+                fragment로 스크롤을 시도할 때 병렬로 다음 단계 실행:
                 <ol>
                     <li data-md>
-                        <p>구현 정의 시간만큼 대기(사용자 경험 최적화 목적).</p>
+                        <p>구현에서 정한 시간만큼 기다린다. (성능 문제가 있을 때 사용자 에이전트가 사용자 경험을 최적화할 수 있도록 하기 위해서이다.)</p>
                     <li data-md>
                         <p>document의 relevant global object로 navigation and traversal task 소스에 글로벌 태스크 큐잉, 다음 단계 수행:</p>
                         <ol>
                             <li data-md>
-                                <p>parser가 없거나, 파서가 중단되었거나, 스크롤을 원치 않는 상황이면 중단.</p>
+                                <p>document에 파서가 없거나, 파서가 파싱을 중단했거나, 사용자가 더 이상 프래그먼트로 스크롤하기를 원하지 않는다고 사용자 에이전트가 판단할 근거가 있으면 이 단계들을 중단한다.</p>
                             <li data-md>
                                 <p>fragment로 스크롤(document, <span class="diff"><var>allow text directive
                                             scroll</var></span>).</p>
@@ -3279,7 +3279,7 @@ console.log(document.url.hash); // '#foo:~:bar'
             <div class="monkeypatch">
                 Document document, session history entry entry, 불리언 doNotReactivate, 정수 scriptHistoryLength, 정수
                 scriptHistoryIndex, (optional) session history entry 리스트 entriesForNavigationAPI, <span class="diff">불리언
-                    <var>allow text directive scroll</var></span> 인자로 history step 적용:
+                    <var>allow text directive scroll</var></span>을 인자로 받아 history step 적용을 위해 문서를 업데이트하는 단계:
                 <ol>
                     <li data-md>
                         <p>documentIsNew를 document의 latest entry가 null이면 true, 아니면 false로.</p>
@@ -3297,7 +3297,7 @@ console.log(document.url.hash); // '#foo:~:bar'
                         <p>documentIsNew가 true라면:</p>
                         <ol>
                             <li data-md>
-                                <p>fragment로 스크롤(document<span class="diff">, <var>allow text directive
+                                <p>fragment로 스크롤 시도(document<span class="diff">, <var>allow text directive
                                             scroll</var></span>).</p>
                         </ol>
                 </ol>
@@ -3663,8 +3663,8 @@ text=bar,baz
                 않습니다.</p>
             <p>지시문이 문서 내 텍스트와 일치하면, 해당 일치 범위를 나타내는 <a data-link-type="dfn"
                     href="https://dom.spec.whatwg.org/#concept-range" id="ref-for-concept-range①③">range</a>를 반환합니다. <a
-                    data-link-type="dfn" href="#invoke-text-directives" id="ref-for-invoke-text-directives①">invoke text
-                    directives</a> 단계가 이 섹션의 상위 API이며, fragment 지시문 문자열에 지정된 순서대로 각 지시문 개별 매칭 단계를 돌려서 매칭된 <a
+                    data-link-type="dfn" href="#invoke-text-directives" id="ref-for-invoke-text-directives①">텍스트 지시문
+                    호출</a> 단계가 이 섹션의 상위 API이며, fragment 지시문 문자열에 지정된 순서대로 각 지시문 개별 매칭 단계를 돌려서 매칭된 <a
                     data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-range"
                     id="ref-for-concept-range①④">range</a> <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#list" id="ref-for-list④">리스트</a>를 반환합니다.</p>
             <p>일치하지 않은 지시문은 반환 리스트에 항목을 추가하지 않습니다.</p>
@@ -3691,8 +3691,8 @@ text=bar,baz
                     <ol>
                         <li data-md>
                             <p><a data-link-type="dfn" href="#find-a-range-from-a-text-directive"
-                                    id="ref-for-find-a-range-from-a-text-directive①">find a range from a text
-                                    directive</a>(<var>directive</var>, <var>document</var>) 결과가 null이 아니면 <a
+                                    id="ref-for-find-a-range-from-a-text-directive①">텍스트 지시문으로 범위
+                                    찾기</a>(<var>directive</var>, <var>document</var>) 결과가 null이 아니면 <a
                                     data-link-type="dfn" href="https://infra.spec.whatwg.org/#list-append"
                                     id="ref-for-list-append①">append</a> 연산으로 이를 <var>ranges</var>의 끝에 넣습니다.
                             </p>
@@ -4165,7 +4165,7 @@ text=bar,baz
                                         append.
                                     </p>
                                 <li data-md>
-                                    <p>curNode를 <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-shadow-including-tree-order" id="ref-for-concept-shadow-including-tree-order④">shadow-including tree order</a>의 다음 노드로 이동.</p>
+                                    <p>curNode를 <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-shadow-including-tree-order" id="ref-for-concept-shadow-including-tree-order④">섀도 트리를 포함한 트리 순서</a>의 다음 노드로 이동.</p>
                             </ol>
                         <li data-md>
                             <p><a data-link-type="dfn" href="#find-a-range-from-a-node-list"
@@ -4414,7 +4414,7 @@ text=bar,baz
                     <div class="note" role="note"> 매칭이 검색 범위 끝을 넘으면 null 반환.</div>
                 <li data-md>
                     <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert"
-                            id="ref-for-assert⑦">Assert</a>: start, end는 searchRange 내 유효 <a data-link-type="dfn"
+                            id="ref-for-assert⑦">단언</a>: start와 end는 모두 null이 아니며 searchRange 내의 유효한 <a data-link-type="dfn"
                             href="https://dom.spec.whatwg.org/#concept-range-bp"
                             id="ref-for-concept-range-bp⑦">경계점</a>임.</p>
                 <li data-md>
@@ -4662,7 +4662,7 @@ Physical Phenomena" by C. E. Wynn-Williams.
                     https://en.wikipedia.org/wiki/History_of_computing#:~:text=The%20first%20recorded%20idea%20of%20using%20digital%20electronics%20for%20computing%20was%20the%201931%20paper%20%22The%20Use%20of%20Thyratrons%20for%20High%20Speed%20Automatic%20Counting%20of%20Physical%20Phenomena%22%20by%20C.%20E.%20Wynn-Williams</a>
             </p>
             <p>범위 기반 매칭은 덜 안정적입니다. 예를 들어, 페이지에 "The first recorded"가 앞부분에 새로 등장하면, 링크가 원치 않는 스니펫을 가리킬 수 있습니다.</p>
-            <p>범위 기반 매칭은 의미적으로도 덜 유용합니다. 문장이 지워질 경우, 사용자는 무엇이 원래 타깃이었는지 알 수 없게 되지만, 정확 일치의 경우 검색된 텍스트(없을 시)를 보여줄 수 있습니다.
+            <p>범위 기반 매칭은 의미적으로도 덜 유용합니다. 문장이 지워질 경우, 사용자는 무엇이 원래 타깃이었는지 알 수 없게 되지만, 정확 일치의 경우 사용자가 검색 대상이었으나 찾지 못한 텍스트를 직접 읽을 수도 있고, UA가 그 텍스트를 표시할 수도 있습니다.
             </p>
         </div>
         <p>인용 텍스트가 지나치게 길어서 전체 문자열 인코딩이 지나치게 긴 URL을 만들 위험이 있을 때, 범위 기반 매칭이 유용할 수 있습니다.</p>
