@@ -805,12 +805,12 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p><span class="conform dc" id="conform-mustProduceOFF">압축을 풀고 재구성한
       테이블 데이터는 [<cite><a href="#ref-OFF">OFF</a></cite>]
       명세의 형식으로 저장해야 한다.</span> <span class="conform dc" id="conform-mustCalculateCheckSum">각
-      재구성 항목은 유효한 checkSum을 포함해야 하며,
-      디코더는 각 테이블의 checkSum을 다시 계산해야 한다.</span>
+      재구성된 테이블 디렉터리 항목은 유효한 checkSum을 포함해야 하며,
+      디코더는 디코딩된 각 테이블의 checkSum을 다시 계산해야 한다.</span>
       또한 <span class=tt>glyf</span>와 <span class=tt>loca</span>에
       수정을 수반하는 변환을 적용하므로 <span class="conform dc" id="conform-mustRecalculateHeadCheckSum">디코더는
       전체 폰트의 <span class=tt>checkSumAdjustment</span>를 다시 계산하고
-      갱신한 값을 <span class=tt>head</span>에 저장해야 한다.</span></p>
+      갱신한 값을 <span class=tt>head</span> 테이블에 저장해야 한다.</span></p>
 
     <div class="note">
       <p>변환된 테이블의 존재 여부를 알려진 테이블 플래그 값만으로
@@ -831,7 +831,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p>현재 WOFF2에서는 세 종류의 테이블에 변환을 적용할 수 있다:
       윤곽 데이터의 <span class=tt>glyf</span>, <span class=tt>loca</span>
       （<span class=tt>glyf</span> 내 각 글리프의 오프셋）, 그리고
-      수평 메트릭의 <span class=tt>hmtx</span>이다. 폰트에 해당 테이블이 있을 때 적용한다.
+      글리프 수평 메트릭의 <span class=tt>hmtx</span>이다. 폰트에 해당 테이블이 있을 때 적용한다.
       저작 도구는
       <a href="#loca_table_format">제5.3항</a>과
       <a href="#table_order">제5.5항</a>의 추가 제약을 고려하여 적용 가능한 변환을 사용할 수 있다. <span class=tt>glyf</span> 변환은
@@ -857,7 +857,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
         서브루틴화된 데이터를 유지하여 입출력 크기를 최소화할 수 있다.</p>
     </div>
 
-    <p>WOFF 2.0 변환은 SFNT에 내재된 중복을
+    <p>WOFF 2.0에서 일부 테이블에 적용하는 변환은 SFNT에 내재된 중복을
       줄이거나 제거하고 폰트 데이터 스트림을 재구성하여
       엔트로피 부호화를 효율화한다. 재구성된 데이터는
       입력 폰트의 기능을 그대로 보존하지만,
@@ -1013,7 +1013,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p>변환된 <span class=tt>glyf</span>를 읽으면 디코딩은
       글리프별로 반복한다. 각 글리프에 대해 변환된
       <span class=tt>glyf</span>가 참조하는 각 스트림에서 0바이트 이상을 읽는다.
-      재구성할 때는 각 글리프의 새 테이블 내
+      재구성할 때는 각 글리프의 새로 재구성한 글리프 테이블 내
       오프셋도 저장한다. 이 데이터 전체가
       재구성된 <span class=tt>loca</span>의 내용이 된다
       (자세한 내용은 아래 <a href="#loca_table_format">제5.3항</a>의
@@ -1025,7 +1025,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p>재구성은 다음 단계로 부호화된
       글리프 유형(단순, 복합, 빈 글리프)을 결정하면서 시작한다:</p>
 
-    <p>nContour에서 Int16을 읽어 재구성할 TrueType의 numberOfContours
+    <p>nContour 스트림에서 Int16을 읽어 재구성할 TrueType 글리프의 numberOfContours
       필드에 저장한다. 해석은 TrueType과
       같으며, 0이면 빈 글리프,
       양수이면 단순 글리프이고 값은 윤곽 수,
@@ -1036,8 +1036,8 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <h4 id="EmptyGlyph-0">빈 글리프 디코딩</h4>
 
     <p>빈 글리프(nContour = 0) 재구성은 간단하다.
-      레코드 수를 늘리고 <span class=tt>loca</span>에
-      <span class=tt>loca[n] = loca[n-1]</span>인 항목을 만든다. <span class=tt>bboxBitmap</span>이
+      글리프 레코드 수를 늘리고 <span class=tt>loca</span>에
+      <span class=tt>loca[n] = loca[n-1]</span>인 항목을 만든다. <span class=tt>bboxBitmap</span> 플래그가
       경계 상자 값이
       <span class=tt>bboxStream</span>에 명시적으로 있음을 나타내면 디코더는
       <span class="conform ua" id="conform-mustRejectNonEmptyBBox2">WOFF2 파일을 무효로
@@ -1049,7 +1049,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
 
     <p>단순 글리프(nContour &gt; 0)는 다음과 같이 계속한다:</p>
     <ol>
-    <li>nPoints에서 numberOfContours개의 255UInt16을 읽는다. 각 값은
+    <li>nPoints 스트림에서 numberOfContours개의 255UInt16을 읽는다. 각 값은
       해당 윤곽의 점 수이다. 누적 합을 계산하고
       1을 빼서
       endPtsOfContours[]로 변환한다. 예를 들어 [2, 4]이면
@@ -1057,11 +1057,11 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
       합이 글리프의 전체 점 수 nPoints이다. 이 예에서
       nPoints는 6이다.</li>
 
-    <li>flags에서 nPoints개의 UInt8을 읽는다. 각각은 재구성할
-      윤곽의 한 점에 대응한다. 플래그 바이트의
+    <li>flags 스트림에서 nPoints개의 UInt8을 읽는다. 각각은 재구성할
+      글리프 윤곽의 한 점에 대응한다. 플래그 바이트의
       해석은 <a href="#triplet_decoding">제5.2항</a>에서 자세히 설명한다.</li>
 
-    <li>각 점에 대해(nPoints회) glyph에서 좌표
+    <li>각 점에 대해(nPoints회) glyph 스트림에서 좌표
       바이트를 읽는다. 개수는 앞 단계의 플래그
       바이트로 정하며, (flag &lt; 0x7f)가 0~83이면
       1바이트, 84~119이면 2바이트,
@@ -1072,7 +1072,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
       부호화로 이 값을 재구성한 글리프에 저장한다.
       [<cite><a href="#ref-OFF">OFF</a></cite>] 제5.3.3항을 참조한다.</li>
 
-    <li>glyph에서 255UInt16 하나를 읽는다. 이는
+    <li>glyph 스트림에서 255UInt16 하나를 읽는다. 이는
       명령어 바이트 수인 instructionLength이다.</li>
 
     <li>instructionStream에서 instructionLength바이트를 읽어
@@ -1127,14 +1127,14 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
       1a로 돌아간다.
 
     <p>3a. 어떤 플래그든 FLAG_WE_HAVE_INSTRUCTIONS
-     (비트 8)가 설정되어 있으면 glyph에서 명령어를 읽어
+     (비트 8)가 설정되어 있으면 glyph 스트림에서 명령어를 읽어
      위의 단계 4, 5와 같은 과정으로
      재구성한 글리프에 저장한다.
 
     <h4 id="BoundingBox">경계 상자 디코딩</h4>
 
     <p>단순 및 복합 글리프 모두 경계 상자 비트 벡터의
-      해당 비트가 설정되어 있으면 bbox에서 Int16 네 개를 추가로 읽어
+      해당 비트가 설정되어 있으면 bbox 스트림에서 Int16 네 개를 추가로 읽어
       각각 xMin, yMin, xMax, yMax로 해석하고
       재구성한 글리프의 해당 필드에 기록한다.
       단순 글리프에서 해당 비트가
