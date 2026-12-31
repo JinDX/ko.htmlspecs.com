@@ -184,7 +184,7 @@ HTML 및 관련 API, CSS 표준 시리즈, HTTP 표준 시리즈 🌐📡
 ### 기기, 센서 및 하드웨어 인터페이스
 - [WebSerial](https://ko.htmlspecs.com/serial/)（[Source](https://serial.spec.whatwg.org/) ![Living Standard](https://img.shields.io/badge/LS-3c790a)）
 - [WebHID Standard](https://ko.htmlspecs.com/hid/)（[Source](https://hid.spec.whatwg.org/) ![Living Standard](https://img.shields.io/badge/LS-3c790a)）
-- [WebUSB API](https://ko.htmlspecs.com/usb/)（[Source](https://usb.spec.whatwg.org/) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
+- [WebUSB Standard](https://ko.htmlspecs.com/usb/)（[Source](https://usb.spec.whatwg.org/) ![Living Standard](https://img.shields.io/badge/LS-3c790a)）
 - [Web Smart Card API](https://ko.htmlspecs.com/web-smart-card/)（[Source](https://wicg.github.io/web-smart-card/) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
 - [Web MIDI API](https://ko.htmlspecs.com/webmidi/)（[Source](https://www.w3.org/TR/2026/WD-webmidi-20261222/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Web Bluetooth API](https://ko.htmlspecs.com/bluetooth/)（[Source](https://bluetooth.spec.whatwg.org/) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
