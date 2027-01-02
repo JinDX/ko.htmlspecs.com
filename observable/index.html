@@ -2457,7 +2457,7 @@ observable<c- p>.</c->subscribe<c- p>({},</c-> <c- p>{</c->signal<c- o>:</c-> ou
                         <a data-link-type="dfn" href="#observable-subscribe-callback"
                             id="ref-for-observable-subscribe-callback⑤">subscribe 콜백</a>이 <code
                             class="idl"><a data-link-type="idl" href="#callbackdef-subscribecallback" id="ref-for-callbackdef-subscribecallback③">SubscribeCallback</a></code>이라면,
-                        «subscriber»를 "<code>rethrow</code>"와 함께 <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#invoke-a-callback-function" id="ref-for-invoke-a-callback-function⑧">호출합니다</a>.
+                        인수 목록을 «subscriber»로, 예외 처리 방식을 "<code>rethrow</code>"로 설정하여 해당 콜백을 <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#invoke-a-callback-function" id="ref-for-invoke-a-callback-function⑧">호출합니다</a>.
                     </p>
                     <p><a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#an-exception-was-thrown"
                             id="ref-for-an-exception-was-thrown③">예외 <var>E</var>가 발생</a>하면,
@@ -3161,7 +3161,7 @@ observable<c- p>.</c->subscribe<c- p>({},</c-> <c- p>{</c->signal<c- o>:</c-> ou
                                                                 id="ref-for-flatmap-process-next-value-steps①">flatmap
                                                                 process next value 단계</a>는 <var>value</var>에서 유도된 <code
                                                                 class="idl"><a data-link-type="idl" href="#observable" id="ref-for-observable④①">Observable</a></code>에
-                                                            구독하고, 그 옵저버블의 구독이 비활성화될 때까지 값을 계속 처리합니다. "inner" <code
+                                                            구독하고(유도할 수 있는 경우), 그 옵저버블의 구독이 비활성화될 때까지(오류 또는 완료로 인해) 값을 계속 처리합니다. "inner" <code
                                                                 class="idl"><a data-link-type="idl" href="#observable" id="ref-for-observable④②">Observable</a></code>이
                                                             complete되면, 처리 단계는 <var>queue</var>의 <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-any" id="ref-for-idl-any③⓪">any</a></code> 타입의 다음 값으로 재귀적으로 호출됩니다.
                                                         </p>
@@ -3417,8 +3417,8 @@ observable<c- p>.</c->subscribe<c- p>({},</c-> <c- p>{</c->signal<c- o>:</c-> ou
                                             <p class="note" role="note"><span class="marker">참고:</span> 이 동작은 "inner"
                                                 <code
                                                     class="idl"><a data-link-type="idl" href="#observable" id="ref-for-observable④⑧">Observable</a></code>
-                                                구독을 해제합니다. 즉, <var>sourceObservable</var>에서 마지막으로 내보낸 값을 기반으로 구독된 inner
-                                                Observable을 해제한 뒤, 바로 <code class="idl"><a data-link-type="idl" href="#observable" id="ref-for-observable④⑨">새 Observable</a></code>을 현재 value(즉 <var>sourceObservable</var>이 가장 최근에 내보낸 값)에서 유도해 구독합니다.
+                                                구독을 해제합니다. 이 Observable은 <i>마지막으로</i> <var>sourceObservable</var>에서 내보낸 값을 바탕으로
+                                                파생된 것입니다. 그런 다음 <i>새</i> <code class="idl"><a data-link-type="idl" href="#observable" id="ref-for-observable④⑨">Observable</a></code>을 즉시 구독합니다. 이 Observable은 <var>value</var>, 즉 <i>가장 최근에</i> <var>sourceObservable</var>에서 내보낸 값을 바탕으로 생성할 것입니다.
                                             </p>
                                         <li data-md>
                                             <p><var>activeInnerAbortController</var>를 <a data-link-type="dfn"
@@ -3439,9 +3439,9 @@ observable<c- p>.</c->subscribe<c- p>({},</c-> <c- p>{</c->signal<c- o>:</c-> ou
                                                     id="ref-for-switchmap-process-next-value-steps②">switchmap process
                                                     next value 단계</a>는 <var>value</var>에서 유도된 <code
                                                     class="idl"><a data-link-type="idl" href="#observable" id="ref-for-observable⑤⓪">Observable</a></code>에
-                                                구독하고, 그 옵저버블의 구독이 비활성화될 때까지 값을 처리합니다. (1) 에러 또는 complete로 인해 구독이 종료되거나,
+                                                구독하고(유도할 수 있는 경우), 다음 중 하나가 발생할 때까지 값을 처리합니다. (1) 에러 또는 complete로 인해 그 옵저버블의 구독이 비활성화되거나,
                                                 (2) <var>activeInnerAbortController</var>가 <a
-                                                    href="#switchmap-next-steps">abort</a>되면,
+                                                    href="#switchmap-next-steps">abort</a>되는 경우로,
                                                 <var>sourceObservable</var>이 새로운 값을 내보내서 inner를 교체한 경우입니다.
                                             </p>
                                     </ol>
@@ -4857,11 +4857,11 @@ observable<c- p>.</c->subscribe<c- p>({},</c-> <c- p>{</c->signal<c- o>:</c-> ou
                                             href="https://webidl.spec.whatwg.org/#an-exception-was-thrown"
                                             id="ref-for-an-exception-was-thrown①⑧">예외 <var>E</var>가 발생</a>하면, <a
                                             data-link-type="dfn" href="https://webidl.spec.whatwg.org/#reject"
-                                            id="ref-for-reject②②">reject</a> <var>p</var>를 <var>E</var>로 설정하고, <a
+                                            id="ref-for-reject②②">reject</a> 연산에 <var>p</var>와 <var>E</var>를 전달하고, <a
                                             data-link-type="dfn"
                                             href="https://dom.spec.whatwg.org/#abortcontroller-signal-abort"
-                                            id="ref-for-abortcontroller-signal-abort⑥">signal abort</a>
-                                        <var>controller</var>를 <var>E</var>로 설정합니다.
+                                            id="ref-for-abortcontroller-signal-abort⑥">signal abort</a> 연산에
+                                        <var>controller</var>와 <var>E</var>를 전달합니다.
                                     </p>
                                 <li data-md>
                                     <p><var>idx</var>를 <var>idx</var> + 1로 설정합니다.</p>
@@ -5172,9 +5172,9 @@ observable<c- p>.</c->subscribe<c- p>({},</c-> <c- p>{</c->signal<c- o>:</c-> ou
                                         전달합니다.
                                     </p>
                                     <p>그렇지 않다면, <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#reject"
-                                            id="ref-for-reject③②">reject</a> <var>p</var>를 <code
-                                            class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror③">TypeError</a></code>로
-                                        설정합니다.
+                                            id="ref-for-reject③②">reject</a> 연산에 <var>p</var>와 <code
+                                            class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror③">TypeError</a></code>를
+                                        전달합니다.
                                     </p>
                             </ol>
                     </dl>
